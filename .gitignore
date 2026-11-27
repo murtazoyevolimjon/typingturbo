@@ -2,3 +2,10 @@ node_modules/
 .qodo/
 *.log
 
+
+# maxfiy sozlamalar
+.env
+.env.*
+!.env.example
+*.pem
+*.key
