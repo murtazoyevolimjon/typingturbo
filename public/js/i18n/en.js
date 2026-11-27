@@ -312,4 +312,5 @@ export default {
   'quiz.missed': 'Fingers you mixed up:',
   'quiz.perfect': 'You got them all right!',
   'train.blind': 'The keyboard is hidden: type by feel',
+  'e.err.offline': 'Cannot reach the server. For competitions open the app from the server started with npm start (http://localhost:3000 or the address your teacher gave).',
 };

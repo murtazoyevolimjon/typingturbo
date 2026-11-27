@@ -5,7 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeText } from '../public/js/engine/normalize.js';
 
-const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data');
+const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public', 'data');
 const read = (f) => JSON.parse(fs.readFileSync(path.join(DATA, f), 'utf8'));
 const meta = read('meta.json');
 

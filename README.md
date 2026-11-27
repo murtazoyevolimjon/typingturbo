@@ -10,7 +10,7 @@ O'quv markazi uchun tez yozish o'yin-platformasi. Monkeytype uslubi, LAN'da inte
 2. O'qituvchi sahifani oching, yuqoridagi **ko'p o'yinchi** tugmasini bosing, ismingizni yozing va rolni tanlang:
    - **men ham o'ynayman** — boshqa o'yinchilar kabi faqat o'z qurtingizni ko'rasiz;
    - **faqat boshqaraman (kuzatuvchi)** — proyektorda poyga paytida hamma qurtni jonli ko'rasiz, poygani boshlaysiz va to'xtatasiz (`Esc`).
-3. Lobbida 4 xonali kod va havola chiqadi. O'quvchilar havolani ochadi yoki asosiy sahifada kodni kiritadi (faqat ism kerak, ro'yxatdan o'tish yo'q). Maksimum 10 o'yinchi, 11-chisiga "Xona to'ldi" chiqadi.
+3. Lobbida 4 xonali kod va havola chiqadi. O'quvchilar havolani ochadi yoki asosiy sahifada kodni kiritadi (faqat ism kerak, ro'yxatdan o'tish yo'q). Maksimum 30 o'yinchi, 31-chisiga "Xona to'ldi" chiqadi.
 4. Host vaqtni (⚙ bilan `90`, `2m`, `1m30s` ham), matn turi va tilini, punctuation/numbers, g'olibni aniqlash qoidasini va minimal aniqlikni (standart 80%) sozlaydi, so'ng **boshlash** ni bosadi. 3-2-1 sanog'idan keyin hamma bir vaqtda boshlaydi va bir xil matn oladi.
 5. Poyga davomida o'yinchi faqat o'z qurtini ko'radi. Vaqt tugagach natijalar hammaga birdan ochiladi. **qayta o'ynash** yangi matn bilan shu guruhni qayta boshlaydi.
 
@@ -55,6 +55,16 @@ O'quvchilar uchun: http://192.168.x.x:3000
 
 Sahifani `index.html` fayliga ikki marta bosib ochish ishlamaydi (brauzer ES modullarni `file://` dan bloklaydi). Doim `npm start` orqali oching.
 
+## Internetda joylash (Vercel / Render)
+
+**Muhim:** musobaqa (xonalar) WebSocket serverini talab qiladi. Vercel kabi statik hostinglar WebSocket'ni qo'llamaydi, shuning uchun Vercel'da faqat **yakka mashq va Chiniqmoq** ishlaydi. Musobaqa uchun ikki yo'l bor:
+
+1. **Eng ishonchlisi: markazda lokal tarmoq.** O'qituvchi kompyuterida `npm start`, hamma bir Wi-Fi'da `http://<IP>:3000` ni ochadi. Internetga bog'liq emas, kechikish minimal (15-25 kishi muammosiz).
+2. **Onlayn:** Node serverini `render.yaml` orqali Render.com'ga (yoki Railway/Fly.io) joylang: "New → Blueprint" va shu GitHub repo'ni tanlang. Keyin ikki variant:
+   - sayt ham shu serverdan ochiladi (`https://<nom>.onrender.com`), hech narsa sozlash shart emas;
+   - sayt Vercel'da qolsa, `public/index.html` dagi `<meta name="tq-server" content="">` ga server manzilini yozing: `wss://<nom>.onrender.com`.
+
+Render'ning bepul tarifi 15 daqiqa so'rov bo'lmasa uxlaydi (birinchi kirish ~30 soniya kutadi), musobaqa oldidan sahifani oching.
 ## Klaviatura
 
 | Tugma | Amal |
@@ -68,7 +78,7 @@ Vaqt birinchi harf bosilganda boshlanadi. Chap pastdagi **Sozlamalar** tugmasi m
 
 ## Matnlar
 
-`data/` papkasidagi JSON fayllar. Yangi so'z yoki maqol qo'shish uchun faylni tahrirlang va sahifani yangilang. Yangi til qo'shish uchun fayllar yarating va `data/meta.json` ga qator qo'shing. `npm test` takroriy so'zlarni va noto'g'ri formatni tekshiradi.
+`public/data/` papkasidagi JSON fayllar. Yangi so'z yoki maqol qo'shish uchun faylni tahrirlang va sahifani yangilang. Yangi til qo'shish uchun fayllar yarating va `public/data/meta.json` ga qator qo'shing. `npm test` takroriy so'zlarni va noto'g'ri formatni tekshiradi.
 
 ## Tuzilma
 
@@ -79,7 +89,7 @@ public/js/worm/     qurt, trassa va masshtab
 public/js/rooms/    ko'p o'yinchi: net (WebSocket + soat sinxroni), race, rooms (ekranlar)
 public/css/         main.css, themes.css (yangi mavzu — bitta blok)
 server/             statik fayllar, WebSocket, xonalar (rooms), g'olibni aniqlash (winner), protokol tekshiruvi
-data/               matnlar (JSON)
+public/data/        matnlar (JSON)
 test/               unit testlar (npm test)
 ```
 

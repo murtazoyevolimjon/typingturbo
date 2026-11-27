@@ -85,13 +85,13 @@ test("noto'g'ri kod va bir xil ismlar", async () => {
   assert.equal(joined.room.players.at(-1).name, 'Ali 2');
 });
 
-test("11-o'yinchi kirsa \"Xona to'ldi\" (kuzatuvchi-host hisobga olinmaydi)", async () => {
+test("31-o'yinchi kirsa \"Xona to'ldi\" (kuzatuvchi-host hisobga olinmaydi, 30 kishi sig'adi)", async () => {
   const { code } = await newRoom(false);
-  for (let i = 1; i <= 10; i++) {
+  for (let i = 1; i <= 30; i++) {
     const { joined } = await joinAs(code, `P${i}`);
     assert.equal(joined.t, 'joined', `P${i}`);
   }
-  const { joined } = await joinAs(code, 'P11');
+  const { joined } = await joinAs(code, 'P31');
   assert.equal(joined.t, 'error');
   assert.equal(joined.code, 'full');
   assert.equal(joined.msg, "Xona to'ldi");

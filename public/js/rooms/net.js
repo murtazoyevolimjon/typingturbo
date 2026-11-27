@@ -1,6 +1,14 @@
 // WebSocket mijozi: avtomatik qayta ulanish va server soati bilan sinxron (offset).
 import { nowMs, estimateOffset } from './clock.js';
 
+// Musobaqa serveri manzili: <meta name="tq-server"> (statik hostingda Node serveri alohida turganda), aks holda shu sayt.
+export function serverUrl() {
+  let v = (typeof document !== 'undefined' && document.querySelector('meta[name="tq-server"]')?.content) || '';
+  v = v.trim().replace(/^http/, 'ws');
+  if (/^wss?:\/\/[^\s]+$/.test(v)) return v.replace(/\/+$/, '');
+  return `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`;
+}
+
 export class Net {
   constructor() {
     this.handlers = new Map();
@@ -32,8 +40,7 @@ export class Net {
   }
 
   _open() {
-    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-    const ws = new WebSocket(`${proto}://${location.host}`);
+    const ws = new WebSocket(serverUrl());
     this.ws = ws;
     ws.onopen = () => {
       this.retry = 0;

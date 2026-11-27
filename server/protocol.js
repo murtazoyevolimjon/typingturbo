@@ -2,7 +2,7 @@
 import { RULES } from './winner.js';
 import { isSkin, isLook, DEFAULT_SKIN } from '../public/js/worm/skins.js';
 
-export const MAX_PLAYERS = 10;
+export const MAX_PLAYERS = 30; // bitta xonada (sinf 15-25 kishi bo'ladi)
 export const MIN_TIME = 5;
 export const MAX_TIME = 600;
 export const MAX_NAME = 16;

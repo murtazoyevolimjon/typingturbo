@@ -338,7 +338,8 @@ body[data-race] .stage { padding-top: 20px; }
 .linkrow input { flex: 1; min-width: 0; font-size: 14px !important; background: rgba(255, 255, 255, .2) !important; border-color: transparent !important; color: inherit !important; }
 .linkrow .btn { background: var(--surface); color: var(--ink); border-color: transparent; }
 
-.players { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.players { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; } /* 15-30 o'yinchi ikki ustunda sig'adi */
+.players .pthumb { width: 54px; height: 42px; }
 .pl { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 9px 12px; background: var(--surface-2); border-radius: var(--r-md); border: 2px solid transparent; }
 .pl.me { border-color: var(--accent); }
 .pl.off { opacity: .5; }
@@ -366,7 +367,7 @@ body[data-race] .stage { padding-top: 20px; }
 .summary dt { color: var(--muted); font-weight: 600; }
 .summary dd { margin: 0; font-weight: 700; text-align: right; }
 
-.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.actions { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 12px 0; background: linear-gradient(to top, var(--bg) 70%, transparent); } /* uzun ro'yxatda ham "Boshlash" tugmasi doim ko'rinadi */
 .waiting { display: inline-flex; align-items: center; gap: 10px; color: var(--muted); font-weight: 600; }
 .pulse { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); display: inline-block; animation: pulse 1.3s ease-in-out infinite; }
 @keyframes pulse { 0%, 100% { transform: scale(.7); opacity: .5; } 50% { transform: scale(1.15); opacity: 1; } }

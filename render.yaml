@@ -1,0 +1,9 @@
+# Render.com: musobaqa serveri (WebSocket). "New -> Blueprint" orqali shu repo'ni ulang.
+services:
+  - type: web
+    name: typingturbo
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /info

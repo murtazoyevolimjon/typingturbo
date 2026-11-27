@@ -7,7 +7,7 @@ import { attachWebSocket } from './ws.js';
 import { Hub } from './rooms.js';
 import { TextSource } from './textsource.js';
 
-const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data');
+const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public', 'data'); // matnlar public ichida: statik hostingda (Vercel) ham yuklanadi
 
 export function lanAddresses() {
   const out = [];

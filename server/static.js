@@ -4,7 +4,6 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = path.join(ROOT, 'public');
-const DATA = path.join(ROOT, 'data');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -21,11 +20,8 @@ function resolveFile(urlPath) {
   let p;
   try { p = decodeURIComponent(urlPath); } catch { return null; }
   if (p.includes('\0')) return null;
-  const [base, rel] = p.startsWith('/data/')
-    ? [DATA, p.slice('/data/'.length)]
-    : [PUBLIC, p === '/' ? 'index.html' : p.slice(1)];
-  const full = path.resolve(base, rel);
-  return full.startsWith(base + path.sep) ? full : null;
+  const full = path.resolve(PUBLIC, p === '/' ? 'index.html' : p.slice(1));
+  return full.startsWith(PUBLIC + path.sep) ? full : null;
 }
 
 export function staticHandler(req, res) {

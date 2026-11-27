@@ -321,4 +321,5 @@ export default {
   'quiz.missed': 'Adashgan barmoqlar:',
   'quiz.perfect': "Hammasini to'g'ri topdingiz!",
   'train.blind': "Klaviatura yashirilgan: sezib yozing",
+  'e.err.offline': "Serverga ulanib bo'lmadi. Musobaqa uchun 'npm start' bilan ishga tushirilgan serverdan (http://localhost:3000 yoki o'qituvchi bergan manzil) kiring.",
 };

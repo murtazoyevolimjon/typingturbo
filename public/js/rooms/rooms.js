@@ -42,7 +42,8 @@ export function initRooms({ S, meta, hooks }) {
   let lastSettingsKey = '';
   let lastCode = '';
   let active = false;
-  let screen = 'none';         // none | connecting | entry | lobby | race | results | busy
+  let offlineTimer = 0;        // server javob bermasa kirish ekranida sabab ko'rsatadi
+  let screen = 'none';        // none | connecting | entry | lobby | race | results | busy
 
   const mySkin = () => makeLook(S.skin || DEFAULT_SKIN, S.hat);
   const thumb = (skin, w = 64) => `<span class="pthumb">${characterSvg(skin, w)}</span>`;
@@ -130,7 +131,7 @@ export function initRooms({ S, meta, hooks }) {
     rememberName(name);
     const plays = root.querySelector('input[name=role]:checked').value === 'play';
     saved = { code: null, token: null, name, creating: { name, plays } };
-    net.send({ t: 'create', name, plays, skin: mySkin() });
+    if (!net.send({ t: 'create', name, plays, skin: mySkin() })) offline();
   }
 
   function doJoin() {
@@ -141,11 +142,21 @@ export function initRooms({ S, meta, hooks }) {
     rememberName(name);
     lastCode = code;
     saved = { code, token: null, name };
-    net.send({ t: 'join', code, name, skin: mySkin() });
+    if (!net.send({ t: 'join', code, name, skin: mySkin() })) offline();
+  }
+
+  // Server bilan aloqa yo'q (masalan, sayt statik hostingda va Node serveri ulanmagan)
+  function offline() {
+    saved = null;
+    net.connect();
+    const el = $('e-err');
+    if (el) el.textContent = t('e.err.offline');
   }
 
   // ---------- lobbi ----------
   async function loadLan() {
+    // LAN manzili faqat localhost orqali kirilganda kerak; internetdagi saytda /info yo'q
+    if (!['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) return;
     try {
       const info = await (await fetch('/info')).json();
       lanIp = info.lan?.[0] ? { ip: info.lan[0], port: info.port } : null;
@@ -360,6 +371,8 @@ export function initRooms({ S, meta, hooks }) {
   // ---------- serverdan xabarlar ----------
   net.on('open', () => {
     showBanner('');
+    const errEl = $('e-err');
+    if (errEl && errEl.textContent === t('e.err.offline')) errEl.textContent = '';
     // qayta ulanish: token bilan o'z joyimizga qaytamiz
     if (saved?.token && saved.code) net.send({ t: 'join', code: saved.code, token: saved.token, name: saved.name, skin: mySkin() });
     race?.resend();
@@ -480,10 +493,17 @@ export function initRooms({ S, meta, hooks }) {
     }
     net.connect();
     if (net.connected && saved?.token) net.send({ t: 'join', code: saved.code, token: saved.token, name: saved.name, skin: mySkin() });
+    // server javob bermasa (masalan, statik hostingda) foydalanuvchi sababini ko'radi
+    clearTimeout(offlineTimer);
+    offlineTimer = setTimeout(() => {
+      const el = $('e-err');
+      if (active && !net.connected && screen === 'entry' && el && !el.textContent) el.textContent = t('e.err.offline');
+    }, 2500);
   }
 
   function exit() {
     if (!active) return;
+    clearTimeout(offlineTimer);
     net.send({ t: 'leave' });
     saved = null; writeSession(null); me = null; room = null;
     endRace();
