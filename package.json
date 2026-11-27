@@ -1,0 +1,17 @@
+{
+  "name": "turbo-qurt",
+  "version": "0.1.0",
+  "description": "Turbo Qurt — tez yozish o'yin-platformasi (LAN, internetsiz)",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "ws": "^8.22.1"
+  }
+}

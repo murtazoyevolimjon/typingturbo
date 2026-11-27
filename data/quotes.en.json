@@ -1,0 +1,16 @@
+{
+  "quotes": [
+    { "text": "The quick brown fox jumps over the lazy dog.", "source": "pangram" },
+    { "text": "Practice makes perfect.", "source": "proverb" },
+    { "text": "Well begun is half done.", "source": "proverb" },
+    { "text": "A journey of a thousand miles begins with a single step.", "source": "Lao Tzu" },
+    { "text": "Knowledge is power.", "source": "Francis Bacon" },
+    { "text": "Fall seven times, stand up eight.", "source": "Japanese proverb" },
+    { "text": "The only way to do great work is to love what you do.", "source": "Steve Jobs" },
+    { "text": "Slow is smooth, and smooth is fast.", "source": "proverb" },
+    { "text": "Accuracy first, speed will follow. Keep your eyes on the text and let your fingers find the way.", "source": "typing rule" },
+    { "text": "It always seems impossible until it is done.", "source": "Nelson Mandela" },
+    { "text": "Pack my box with five dozen liquor jugs.", "source": "pangram" },
+    { "text": "Do not watch the clock; do what it does. Keep going.", "source": "Sam Levenson" }
+  ]
+}

@@ -1,0 +1,44 @@
+/* Mavzular: faqat ranglar. Yangi mavzu — shu yerga blok va ui/panels.js dagi THEMES ga qator. */
+:root, [data-theme='yaproq'] {
+  color-scheme: light;
+  --bg: #ecf1e2;          /* sahifa */
+  --surface: #ffffff;     /* kartalar */
+  --surface-2: #f3f6ec;   /* ichki maydonlar */
+  --line: #dbe3cd;
+  --ink: #15261b;
+  --muted: #5d7064;
+  --untyped: #7d8f82;     /* hali yozilmagan harflar */
+  --accent: #2e9e4f;
+  --accent-soft: #dcf2e1;
+  --accent-ink: #ffffff;
+  --hot: #ff7a1a;         /* turbo */
+  --hot-soft: #ffe7d3;
+  --error: #d93a4e;
+  --error-soft: #fbdde1;
+  --lane: #d6e3c4;
+  --shadow: 0 1px 2px rgba(21, 38, 27, .06), 0 10px 30px rgba(21, 38, 27, .08);
+}
+[data-theme='tun'] {
+  color-scheme: dark;
+  --bg: #0c1512; --surface: #15221d; --surface-2: #1b2b25; --line: #263a31;
+  --ink: #e8f4ec; --muted: #93aa9d; --untyped: #7c9686;
+  --accent: #6fe08a; --accent-soft: #1f3b2c; --accent-ink: #0c1512;
+  --hot: #ffa13a; --hot-soft: #3a2a15; --error: #ff6b7c; --error-soft: #432029;
+  --lane: #2c4438; --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .35);
+}
+[data-theme='quyosh'] {
+  color-scheme: light;
+  --bg: #fbf0d9; --surface: #fffdf7; --surface-2: #fbf3e0; --line: #ecdebb;
+  --ink: #33260f; --muted: #7b6b4a; --untyped: #a09070;
+  --accent: #e08600; --accent-soft: #ffe9c9; --accent-ink: #ffffff;
+  --hot: #d6361e; --hot-soft: #ffd9d2; --error: #c42b4a; --error-soft: #f9d7de;
+  --lane: #f1e2be; --shadow: 0 1px 2px rgba(51, 38, 15, .06), 0 10px 30px rgba(51, 38, 15, .09);
+}
+[data-theme='okean'] {
+  color-scheme: dark;
+  --bg: #0a1626; --surface: #11243b; --surface-2: #17304d; --line: #23415f;
+  --ink: #e4f1ff; --muted: #8ca7c2; --untyped: #7895b4;
+  --accent: #3dc6ff; --accent-soft: #15395b; --accent-ink: #07111e;
+  --hot: #ffb547; --hot-soft: #3d2f17; --error: #ff6f86; --error-soft: #432032;
+  --lane: #244564; --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 30px rgba(0, 0, 0, .35);
+}

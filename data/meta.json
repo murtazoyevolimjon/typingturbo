@@ -1,0 +1,7 @@
+{
+  "languages": [
+    { "id": "uz", "label": "o'zbek", "words": "words.uz.json", "quotes": "quotes.uz.json" },
+    { "id": "en", "label": "english", "words": "words.en.json", "quotes": "quotes.en.json" },
+    { "id": "ru", "label": "русский", "words": "words.ru.json", "quotes": "quotes.ru.json" }
+  ]
+}

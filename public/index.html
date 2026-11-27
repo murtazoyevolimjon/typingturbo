@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="uz" data-theme="yaproq">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Turbo Qurt</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/themes.css">
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="side">
+      <a class="brand fade" href="./" aria-label="Turbo Qurt">
+        <svg class="brand-mark" viewBox="0 0 60 40" aria-hidden="true">
+          <circle cx="7" cy="31" r="5" opacity=".4"/><circle cx="17" cy="27" r="6" opacity=".6"/>
+          <circle cx="28" cy="22" r="7.500" opacity=".8"/><circle cx="40" cy="17" r="8.500"/>
+          <circle cx="51" cy="13" r="9.500"/>
+          <circle cx="54" cy="10.500" r="2.800" fill="#fff"/><circle cx="55" cy="10.500" r="1.300" fill="#14151a"/>
+        </svg>
+        <span class="brand-text"><b>Turbo</b> Qurt<small data-i18n="brand.tag"></small></span>
+      </a>
+
+      <nav class="nav fade" data-i18n-aria="nav.aria">
+        <button type="button" class="nav-item" id="nav-solo" aria-current="page" tabindex="-1"><span data-icon="keyboard" data-size="20"></span><span data-i18n="nav.practice"></span></button>
+        <button type="button" class="nav-item" id="btn-multi" tabindex="-1"><span data-icon="users" data-size="20"></span><span data-i18n="nav.compete"></span></button>
+        <button type="button" class="nav-item" id="nav-train" tabindex="-1"><span data-icon="hand" data-size="20"></span><span data-i18n="nav.train"></span></button>
+      </nav>
+
+      <div class="side-foot fade">
+        <button type="button" class="nav-item" id="btn-settings" tabindex="-1" aria-haspopup="dialog"><span data-icon="gear" data-size="20"></span><span data-i18n="pref.title"></span></button>
+      </div>
+    </aside>
+
+    <div class="stage">
+      <header class="topbar fade">
+        <div class="topbar-text">
+          <h1 id="page-title"></h1>
+          <p id="page-sub" class="muted"></p>
+        </div>
+        <div class="topbar-right">
+          <div id="lang-switch" class="langswitch"></div>
+          <span id="pb" class="pill" hidden></span>
+          <button type="button" id="user-chip" class="user-chip" tabindex="-1" data-i18n-title="user.edit">
+            <span class="avatar skin" id="user-avatar"></span><span id="user-name"></span>
+          </button>
+        </div>
+      </header>
+
+      <div id="bar" class="setup fade"></div>
+
+      <main>
+        <section id="test" class="arena">
+          <div class="arena-head">
+            <div class="chips" id="arena-meta"></div>
+            <div class="head-right">
+              <span class="chip words-chip" id="live-words"></span>
+              <div class="timer" id="timer" style="--p:1" data-i18n-title="arena.timeLeft"><span id="live"></span></div>
+            </div>
+          </div>
+          <div class="scene"><svg id="track" class="track" aria-hidden="true"></svg></div>
+          <div class="paper">
+            <div class="paper-hint"><span data-icon="play" data-size="14"></span> <span data-i18n="arena.start"></span></div>
+            <div id="viewport" class="viewport">
+              <div id="words" class="words"><div id="caret" class="idle"></div></div>
+            </div>
+          </div>
+          <p class="hintbar fade"><span><kbd>Tab</kbd> <span data-i18n="hint.restart"></span></span><span><kbd>Enter</kbd> <span data-i18n="hint.new"></span></span><span><kbd>Esc</kbd> <span data-i18n="hint.stop"></span></span></p>
+        </section>
+        <section id="result" hidden></section>
+        <p id="notice" class="notice" hidden></p>
+      </main>
+
+      <section id="room" class="room" hidden></section>
+      <section id="train" class="train" hidden></section>
+    </div>
+  </div>
+  <div id="modal-root"></div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

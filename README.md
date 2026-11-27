@@ -1,0 +1,88 @@
+# Turbo Qurt
+
+O'quv markazi uchun tez yozish o'yin-platformasi. Monkeytype uslubi, LAN'da internetsiz ishlaydi.
+
+> Holat: 1–3-bosqichlar tayyor (yakka rejim, qurt va turbo, xonalar, lobbi, 10 kishilik poyga, vaqt sinxroni). Replay, toj/konfetti, zaif harflar, soya qurt, natija kartochkasi keyingi bosqichlarda.
+
+## Markazda musobaqa o'tkazish
+
+1. O'qituvchi kompyuterida `npm install && npm start`. Konsolda `O'quvchilar uchun: http://192.168.x.x:3000` chiqadi.
+2. O'qituvchi sahifani oching, yuqoridagi **ko'p o'yinchi** tugmasini bosing, ismingizni yozing va rolni tanlang:
+   - **men ham o'ynayman** — boshqa o'yinchilar kabi faqat o'z qurtingizni ko'rasiz;
+   - **faqat boshqaraman (kuzatuvchi)** — proyektorda poyga paytida hamma qurtni jonli ko'rasiz, poygani boshlaysiz va to'xtatasiz (`Esc`).
+3. Lobbida 4 xonali kod va havola chiqadi. O'quvchilar havolani ochadi yoki asosiy sahifada kodni kiritadi (faqat ism kerak, ro'yxatdan o'tish yo'q). Maksimum 10 o'yinchi, 11-chisiga "Xona to'ldi" chiqadi.
+4. Host vaqtni (⚙ bilan `90`, `2m`, `1m30s` ham), matn turi va tilini, punctuation/numbers, g'olibni aniqlash qoidasini va minimal aniqlikni (standart 80%) sozlaydi, so'ng **boshlash** ni bosadi. 3-2-1 sanog'idan keyin hamma bir vaqtda boshlaydi va bir xil matn oladi.
+5. Poyga davomida o'yinchi faqat o'z qurtini ko'radi. Vaqt tugagach natijalar hammaga birdan ochiladi. **qayta o'ynash** yangi matn bilan shu guruhni qayta boshlaydi.
+
+Boshqa kompyuterlar ochilmasa, Windows xavfsizlik devori 3000-portni to'sayotgan bo'lishi mumkin. Node.js uchun "Private networks" ga ruxsat bering. Hamma qurilma bir xil tarmoqda bo'lishi kerak.
+
+**Uzilish:** o'yinchining internet/Wi-Fi uzilsa, u yozishda davom etadi, ulanish qaytgach natijasi yuboriladi (boshqalarning poygasi to'xtamaydi). Sahifa yangilansa, o'yinchi joriy poygaga qayta qo'shila olmaydi, keyingi raundni kutadi. Host uzilsa, 10 soniyadan keyin boshqaruv keyingi o'yinchiga o'tadi.
+
+## Qurt va poyga sahnasi
+
+- **Qahramonni tanlash:** birinchi kirishda 8 ta qahramondan biri tanlanadi (Quyosh, Chaqmoq, Zumrad, Lola, Binafsha, Tun, Alanga, Oltin). Keyin yuqori o'ngdagi ism chipi yoki qurt ustidagi ism orqali almashtiriladi. Xonada qurt lobbida ham almashtiriladi va hamma qurtlar o'z qahramoni bilan ko'rinadi. Qahramonlar `public/js/worm/skins.js` da, yangisini qo'shish uchun bitta qator yetadi.
+- **Shapkalar:** qahramonni tanlagach 11 xil shapka tanlanadi (kepka, qishki shapka, silindr, sehrgar, toj, kovboy, bayram, kaska, bandana, oshpaz, bitiruvchi). Yoki qahramonning asl shapkasi qoladi, yoki shapkasiz. Shapka xonada boshqa o'yinchilarga ham ko'rinadi (tarmoqda `id:shapka` ko'rinishida yuboriladi). Shapkalar `public/js/worm/hats.js` da.
+- To'g'ri yozilgan harflar qurtni oldinga siljitadi. Qurt ustida ism turadi (ismni bosib o'zgartiring).
+- **Turbo:** ketma-ket 5 ta xatosiz so'z (tuzatilgan xato ham hisobga olinadi). Qurt tezroq siljiydi, iz yorqinlashadi, ism yonadi.
+- **Xato:** qurt titraydi va sekinlashadi, turbo uziladi. Yozish to'xtamaydi.
+- `time` rejimida trassada hamma uchun bir xil 40 WPM maqsad chizig'i bor (`public/js/worm/scale.js` dagi `TARGET_WPM`). Marra — vaqt tugashi. Boshqa rejimlarda marra — matn oxiri.
+- `/demo.html` — 10 ta qurtli poyga sahnasi namunasi (chap paneldan olib tashlangan, manzili orqali ochiladi; keyin natijalar replay'i shu sahnada bo'ladi).
+
+## Chiniqmoq (barmoqlarni to'g'ri qo'yishni o'rganish)
+
+Chap paneldagi **Chiniqmoq** bo'limi uch qismdan iborat. Hammasida ekrandagi klaviatura va ikki qo'l bor, har bir barmoq o'z rangida.
+
+- **Xarita:** barmoqni yoki tugmani bosing, qaysi barmoq qaysi tugmalarni bosishi (harf, son, belgi) ko'rinadi.
+- **Darslar** (20 dars, barmoq-barmoq): harflar (F J, D K, S L, A ;, keyin yuqori va pastki qatorlar), sonlar (4 5, 6 7, 3 8, 2 9, 1 0), belgilar (katta harflar va Shift, tinish belgilari, apostrof `o'` `g'`, `! ? : " ( )`, aralash). Yangi barmoqlar avval ko'rsatiladi, keyin qurtingiz xodalardan sakraydi: to'g'ri tugma bosilsa keyingi xodaga o'tadi, xato bosilsa joyida qoladi.
+- **Sinov:** ekranda bitta barmoq yonadi, uning tugmalaridan birini bosasiz (12 savol). Tugma ranglari javobni ko'rsatmaydi.
+
+**Ko'rsatma xiralashadi:** birinchi darslarda klaviatura, qo'llar va yozuv to'liq ko'rinadi, keyin xira bo'ladi, oxirgi darslarda butunlay yashirinadi (sezib yozasiz). Yashirin darsda xato bosilsa, to'g'ri tugma qisqa vaqt ko'rsatiladi.
+
+Aniqlik 90% dan yuqori bo'lsa dars o'tilgan (95% — 2, 99% — 3 yulduz). Natijalar brauzerda (`tq.train`) saqlanadi. Darslar lotin QWERTY klaviaturasi uchun. Darslar ro'yxati va mashq yaratish — `public/js/engine/lessons.js`, barmoqlar xaritasi — `engine/fingers.js`, mashq hisobi — `engine/drill.js`, xodalar sahnasi — `ui/logscene.js`.
+## Ishga tushirish
+
+```
+npm install
+npm start
+```
+
+Konsolda manzillar chiqadi:
+
+```
+Shu kompyuterda:   http://localhost:3000
+O'quvchilar uchun: http://192.168.x.x:3000
+```
+
+Sahifani `index.html` fayliga ikki marta bosib ochish ishlamaydi (brauzer ES modullarni `file://` dan bloklaydi). Doim `npm start` orqali oching.
+
+## Klaviatura
+
+| Tugma | Amal |
+|---|---|
+| `Tab` | shu matnni qayta boshlash |
+| `Enter` | yangi matn |
+| `Esc` | to'xtatish (natija saqlanmaydi) |
+| `Ctrl+Backspace` | so'zni o'chirish |
+
+Vaqt birinchi harf bosilganda boshlanadi. Chap pastdagi **Sozlamalar** tugmasi matn tili, mavzu, matn o'lchami va tovushni ochadi (istalgan bo'limdan, xona kutish zalidan ham). «Boshqa» tugmasi vaqtni o'zingiz kiritishga imkon beradi: `90`, `2m`, `1m30s` (5 soniya – 10 daqiqa).
+
+## Matnlar
+
+`data/` papkasidagi JSON fayllar. Yangi so'z yoki maqol qo'shish uchun faylni tahrirlang va sahifani yangilang. Yangi til qo'shish uchun fayllar yarating va `data/meta.json` ga qator qo'shing. `npm test` takroriy so'zlarni va noto'g'ri formatni tekshiradi.
+
+## Tuzilma
+
+```
+public/js/engine/   hisob-kitob (DOM'siz, testlanadi): typing, stats, textgen, timeparse, normalize, keys, fingers, lessons
+public/js/ui/       panellar, sozlamalar oynasi, Chiniqmoq (train, keyboard), matn ko'rinishi, modal, natija, grafik, tovush
+public/js/worm/     qurt, trassa va masshtab
+public/js/rooms/    ko'p o'yinchi: net (WebSocket + soat sinxroni), race, rooms (ekranlar)
+public/css/         main.css, themes.css (yangi mavzu — bitta blok)
+server/             statik fayllar, WebSocket, xonalar (rooms), g'olibni aniqlash (winner), protokol tekshiruvi
+data/               matnlar (JSON)
+test/               unit testlar (npm test)
+```
+
+## Sozlamalar
+
+Natija darajalari `public/js/engine/stats.js` dagi `LEVELS` da (Boshlovchi < 30, O'rta 30–49, Tez 50–79, Usta 80+ WPM). Rekordlar va sozlamalar brauzerning localStorage'ida saqlanadi.
