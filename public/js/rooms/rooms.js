@@ -377,7 +377,8 @@ export function initRooms({ S, meta, hooks }) {
     if (saved?.token && saved.code) net.send({ t: 'join', code: saved.code, token: saved.token, name: saved.name, skin: mySkin() });
     race?.resend();
   });
-  net.on('close', () => { if (active) showBanner(t('room.reconnect')); });
+  // "qayta ulanmoqda" faqat xonada bo'lgan o'yinchiga; kirish ekranida ulanish yo'qligini e.err.offline aytadi
+  net.on('close', () => { if (active && me) showBanner(t('room.reconnect')); });
 
   net.on('joined', (m) => {
     me = { id: m.id };
