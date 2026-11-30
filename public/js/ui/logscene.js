@@ -5,6 +5,7 @@ import { esc } from './esc.js';
 
 const W = 900;
 const H = 300;
+const TOP = 60;        // osmonning bo'sh yuqori qismi kesiladi: past ekranda harflar kattaroq chiqadi
 const STEP = 176;      // xodalar orasidagi masofa
 const LOG_W = 116;
 const LOG_Y = 222;     // xoda usti
@@ -29,7 +30,7 @@ export class LogScene {
     this.hop = null;
     this.shakeT = 0;
     this.raf = 0;
-    root.innerHTML = `<svg class="logscene-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-hidden="true">
+    root.innerHTML = `<svg class="logscene-svg" viewBox="0 ${TOP} ${W} ${H - TOP}" preserveAspectRatio="xMidYMid meet" role="img" aria-hidden="true">
       <g class="ls-far"></g><g class="ls-world"></g><g class="ls-worm"></g></svg>`;
     this.svg = root.firstElementChild;
     this.far = this.svg.querySelector('.ls-far');
@@ -38,13 +39,14 @@ export class LogScene {
     this._drawFar();
   }
 
-  // Orqa fon: tepaliklar va bulutlar (qo'zg'almaydi)
+  // Orqa fon: tepaliklar va bulutlar (qo'zg'almaydi). Sahna past bo'lib markazga yig'ilganda
+  // fon ikki yon chetgacha davom etadi (shuning uchun -700..1600).
   _drawFar() {
     this.far.innerHTML = `
-      <path class="ls-hill a" d="M -20 ${H} L -20 190 Q 120 90 300 190 T 560 175 T 940 160 L 940 ${H} Z"/>
-      <path class="ls-hill b" d="M -20 ${H} L -20 215 Q 200 150 380 215 T 700 205 T 940 195 L 940 ${H} Z"/>
-      <g class="ls-cloud"><ellipse cx="150" cy="60" rx="46" ry="15"/><ellipse cx="185" cy="48" rx="30" ry="16"/></g>
-      <g class="ls-cloud"><ellipse cx="640" cy="42" rx="52" ry="16"/><ellipse cx="676" cy="30" rx="30" ry="15"/></g>`;
+      <path class="ls-hill a" d="M -700 ${H} L -700 200 Q -360 120 -20 190 Q 120 90 300 190 T 560 175 T 940 160 Q 1260 110 1600 190 L 1600 ${H} Z"/>
+      <path class="ls-hill b" d="M -700 ${H} L -700 220 Q -360 180 -20 215 Q 200 150 380 215 T 700 205 T 940 195 Q 1260 170 1600 215 L 1600 ${H} Z"/>
+      <g class="ls-cloud"><ellipse cx="150" cy="104" rx="46" ry="15"/><ellipse cx="185" cy="92" rx="30" ry="16"/></g>
+      <g class="ls-cloud"><ellipse cx="640" cy="92" rx="52" ry="16"/><ellipse cx="676" cy="80" rx="30" ry="15"/></g>`;
   }
 
   // seq — probel bilan ajratilgan guruhlar ("ffff jjjj fjfj"), look — qurt ("id" yoki "id:shapka").

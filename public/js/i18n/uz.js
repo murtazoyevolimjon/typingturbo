@@ -161,6 +161,7 @@ export default {
   'e.err.code': '4 xonali xona kodini kiriting',
   'e.prev.gone': 'Oldingi xona topilmadi',
   'e.closed': 'Xona yopildi',
+  'e.replaced': 'Xonaga boshqa oynadan kirildi. Bu oyna uzildi.',
   'e.connecting': 'ulanmoqda…',
 
   // --- musobaqa: lobbi va sozlamalar
@@ -324,6 +325,6 @@ export default {
   'e.err.offline': "Serverga ulanib bo'lmadi. Musobaqa uchun 'npm start' bilan ishga tushirilgan serverdan (http://localhost:3000 yoki o'qituvchi bergan manzil) kiring.",
 
   // --- brauzerlararo musobaqa (server yo'q saytda)
-  'err.p2p': "Ulanib bo'lmadi. Internetni tekshiring. Tarmoq ulanishni to'sayotgan bo'lsa, boshqa Wi-Fi yoki telefon internetini sinab ko'ring.",
+  'err.p2p': "Ulanib bo'lmadi. Internetni tekshiring va bir daqiqadan keyin qayta urinib ko'ring. Tarmoq ulanishni to'sayotgan bo'lsa, boshqa Wi-Fi yoki telefon internetini sinang.",
   'l.p2p.note': "Xona shu sahifada ishlaydi: musobaqa tugaguncha sahifani yopmang va yangilamang.",
 };

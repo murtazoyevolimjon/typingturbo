@@ -9,7 +9,6 @@ import { esc } from '../ui/esc.js';
 import { icon } from '../ui/icons.js';
 import { formatClock, shortDuration } from '../engine/timeparse.js';
 import { Track } from '../worm/track.js';
-import { LANE_H } from '../worm/worm.js';
 import { timeTrack, fracOf, TARGET_WPM } from '../worm/scale.js';
 import { t } from '../i18n/index.js';
 import * as sound from '../ui/sound.js';
@@ -79,9 +78,9 @@ export class Race {
     const svg = this.q('#r-track');
     const target = timeTrack(this.time).target / this.trackMax;
     if (this.spectator) {
-      const n = Math.max(1, this.racers.length);
-      const u = Math.max(0.4, Math.min(1.1, (window.innerHeight - 320) / (n * LANE_H)));
-      this.track = new Track(svg, { u });
+      // proyektorda hamma qurt aylantirmasdan ko'rinadi (oyna o'lchami o'zgarsa qayta hisoblanadi)
+      const fitHeight = () => window.innerHeight - (svg.getBoundingClientRect().top + window.scrollY) - 40;
+      this.track = new Track(svg, { fitHeight });
       this.track.setLanes(this.racers.map((r) => ({ id: r.id, name: r.name, skin: r.skin, ease: 2.2 })));
     } else {
       this.track = new Track(svg, { u: window.innerWidth < 640 ? 1 : 1.2 });

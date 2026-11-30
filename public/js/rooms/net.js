@@ -42,6 +42,10 @@ export class Net {
     this.offset = 0; // server soati - mijoz soati (ms)
     this.rtt = null;
     this.syncTimer = null;
+    // Boshqa sahifaga o'tilganda brauzer eski sahifani xotirada ushlab qolishi mumkin va ulanish "tirik" qoladi:
+    // o'qituvchi "onlayn" ko'rinib, boshqaruv hech kimga o'tmaydi. Ulanishni o'zimiz yopamiz;
+    // sahifaga qaytilsa onclose qayta ulaydi.
+    globalThis.addEventListener?.('pagehide', () => this.ws?.close());
   }
 
   on(type, fn) {
@@ -80,6 +84,7 @@ export class Net {
       if (msg) this.send(msg);
     };
     ws.onmessage = (e) => {
+      if (this.ws !== ws) return; // eski ulanishdan qolgan xabar
       let msg;
       try { msg = JSON.parse(e.data); } catch { return; }
       this._receive(msg);

@@ -13,6 +13,11 @@ const DEAD_MS = 90000;           // shuncha vaqt hech narsa kelmasa ulanish uzil
 const CHECK_MS = 10000;
 const RECONNECT_LIMIT = 8;
 const GONE_AFTER_NOT_FOUND = 3;  // xona egasi shuncha urinishda topilmasa — xona yopilgan
+// Bepul PeerJS xizmati bir IP'dan (butun sinf — bitta IP) ko'p so'rov kelsa vaqtincha rad etadi (429),
+// shuning uchun birinchi ulanish o'zi qayta uriniladi.
+const FIRST_RETRIES = 2; // ko'p urinish blokni yengmaydi (u bir soatgacha cho'ziladi), faqat so'rovni ko'paytiradi
+const FIRST_RETRY_WINDOW_MS = 20000; // shundan uzoq cho'zilgan bo'lsa, foydalanuvchiga xato ko'rsatiladi
+const TEMPORARY = new Set(['network', 'server-error', 'socket-error', 'socket-closed', 'timeout']);
 const MAX_FROM_PLAYER = 64 * 1024; // Node serveridagi maxPayload bilan bir xil
 const MAX_FROM_HOST = 1024 * 1024; // natijalar xabari katta bo'lishi mumkin
 
@@ -73,11 +78,18 @@ export class P2PTransport {
     this._reset();
     // sahifa yopilsa qarshi tomon darhol bilsin (sahifa o'chayotganda kechiktirilgan taymer ishlamaydi)
     this._onPageHide = () => {
-      if (this.role !== 'client') { this.close(); return; }
+      if (this.role !== 'client') { this.lostRoom = this.role === 'host'; this.close(); return; }
       this.conn?.close();
       this.peer?.destroy();
     };
     globalThis.addEventListener?.('pagehide', this._onPageHide);
+    // brauzer sahifani xotiradan qaytarsa ("orqaga"), xona allaqachon yopilgan: egasi buni bilishi kerak
+    this._onPageShow = () => {
+      if (!this.lostRoom) return;
+      this.lostRoom = false;
+      this.events.onMessage({ t: 'closed' });
+    };
+    globalThis.addEventListener?.('pageshow', this._onPageShow);
     // xona egasi tasodifan yopib yubormasin: xonada o'quvchilar bo'lsa brauzer so'raydi
     this._onBeforeUnload = (e) => {
       if (this.role !== 'host' || !this.sockets.size) return;
@@ -103,6 +115,8 @@ export class P2PTransport {
     this.sockets = new Set();
     this.attempts = 0;
     this.notFound = 0;
+    this.firstTries = 0;
+    this.startedAt = 0;
   }
 
   get connected() { return this.ready; }
@@ -113,6 +127,7 @@ export class P2PTransport {
       this.close();
       this.role = 'host';
       this.pending = msg;
+      this.startedAt = Date.now();
       this._startHost();
       return true;
     }
@@ -123,6 +138,7 @@ export class P2PTransport {
       this.role = 'client';
       this.code = code;
       this.pending = msg;
+      this.startedAt = Date.now();
       this._dial();
       return true;
     }
@@ -288,6 +304,13 @@ export class P2PTransport {
       else this._retry();
       return;
     }
+    if (TEMPORARY.has(e.type) && this.firstTries < FIRST_RETRIES && Date.now() - this.startedAt < FIRST_RETRY_WINDOW_MS) {
+      this.firstTries++;
+      // tasodifiy qo'shimcha: butun sinf bir vaqtda qayta urinmasin
+      const wait = this.retryMs * this.firstTries * (1 + Math.random());
+      this.retryTimer = setTimeout(() => (this.role === 'host' ? this._startHost() : this._dial()), wait);
+      return;
+    }
     const code = e.type === 'peer-unavailable' ? 'notfound' : e.type === 'nocode' ? 'nocode' : 'p2p';
     if (code === 'p2p') console.warn('P2P ulanish xatosi:', e.type || e.message);
     this.close(); // foydalanuvchi qaytadan urinishi mumkin
@@ -308,6 +331,7 @@ export class P2PTransport {
   destroy() {
     this.close();
     globalThis.removeEventListener?.('pagehide', this._onPageHide);
+    globalThis.removeEventListener?.('pageshow', this._onPageShow);
     globalThis.removeEventListener?.('beforeunload', this._onBeforeUnload);
   }
 }

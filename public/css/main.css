@@ -531,7 +531,7 @@ button.lg-f:hover { background: var(--surface-2); }
 
 .lesson-wrap { display: flex; flex-direction: column; gap: 14px; }
 .logscene { overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-lg); background: linear-gradient(180deg, color-mix(in srgb, #5ec2f2 40%, var(--surface-2)), var(--surface-2) 80%); }
-.logscene-svg { display: block; width: 100%; height: auto; max-height: 360px; }
+.logscene-svg { display: block; width: 100%; height: auto; max-height: 300px; overflow: visible; }
 .ls-hill.a { fill: color-mix(in srgb, var(--accent) 24%, var(--surface-2)); }
 .ls-hill.b { fill: color-mix(in srgb, var(--accent) 38%, var(--surface-2)); }
 .ls-cloud ellipse { fill: #fff; opacity: .75; }
@@ -561,6 +561,31 @@ button.lg-f:hover { background: var(--surface-2); }
 .lesson-wrap[data-assist='blind']:not(.reveal) .finger-hint::before { content: attr(data-blind); color: var(--muted); font-weight: 600; }
 .form-err.info { color: var(--muted); } /* ulanmoqda holati */
 .p2p-note { grid-column: 1 / -1; margin: 0; padding: 10px 16px; border-radius: var(--r-md); background: var(--hot-soft); color: var(--ink); font-size: 14px; font-weight: 600; }
+
+/* ---------- kompyuter: mashq, dars va sinov ekranni aylantirmasdan sig'adi ---------- */
+/* Klaviatura balandligi (qo'llar bilan) taxminan 0.4 × eni, shuning uchun eni ekran balandligidan hisoblanadi. */
+@media (min-width: 901px) {
+  body[data-focus] .topbar { display: none; } /* dars paytida sarlavha kerak emas */
+  body[data-focus] .stage { padding-top: 14px; padding-bottom: 14px; gap: 0; }
+  body[data-focus] .train { gap: 10px; }
+  body[data-focus] .lesson-wrap { gap: 10px; }
+  body[data-focus] .logscene-svg { max-height: clamp(130px, 25vh, 300px); }
+  body[data-focus] .kbwrap { align-self: center; padding: 12px 16px; }
+  body[data-focus='lesson'] .kbwrap { width: min(100%, max(520px, calc((100vh - 190px - clamp(130px, 25vh, 300px)) * 2.45))); }
+  body[data-focus='intro'] .kbwrap { width: min(100%, max(520px, calc((100vh - 350px) * 2.45))); }
+  body[data-focus='intro'] .train-intro { padding: 14px 24px; gap: 10px; }
+  body[data-focus='intro'] .intro-rows { flex-direction: row; flex-wrap: wrap; }
+  body[data-focus='quiz'] .kbwrap { width: min(100%, max(520px, calc((100vh - 270px) * 2.45))); }
+  body[data-focus='quiz'] .quiz-card { gap: 10px; padding: 14px 22px; }
+}
+@media (min-width: 901px) and (max-height: 860px) {
+  .stage { padding-top: 16px; gap: 14px; }
+  .topbar h1 { font-size: 24px; }
+  .setup { padding: 12px 18px; gap: 10px 32px; }
+  .arena { padding: 14px 20px 14px; }
+  .scene { margin: 10px 0; }
+}
+#viewport { scroll-margin-bottom: 28px; } /* yozish boshlanganda matn maydoni ekranga surilganda pastida joy qolsin */
 
 /* ---------- planshet va telefon ---------- */
 @media (max-width: 1020px) {

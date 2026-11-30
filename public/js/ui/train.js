@@ -44,7 +44,15 @@ export function initTrain({ root, getWords, getLook }) {
   let revealTimer = 0;
   let quiz = null;
 
+  // dars, tanishtiruv va sinov paytida sahifa "diqqat rejimi"ga o'tadi: klaviatura bilan birga bitta ekranga sig'adi
+  const focusMode = (kind) => {
+    if (kind) document.body.dataset.focus = kind;
+    else delete document.body.dataset.focus;
+    window.scrollTo(0, 0);
+  };
+
   const teardown = () => {
+    focusMode('');
     scene?.destroy();
     scene = null;
     drill = null;
@@ -140,6 +148,7 @@ export function initTrain({ root, getWords, getLook }) {
 
   function renderIntro() {
     teardown();
+    focusMode('intro');
     screen = 'intro';
     const l = lesson;
     let rows;
@@ -174,6 +183,7 @@ export function initTrain({ root, getWords, getLook }) {
   // ---------- Dars: xodalardan sakrash ----------
   function renderLesson() {
     teardown();
+    focusMode('lesson');
     screen = 'lesson';
     const l = lesson;
     const mode = modeFor(l.assist);
@@ -243,7 +253,9 @@ export function initTrain({ root, getWords, getLook }) {
     sound.key(r.ok);
     if (r.ok) {
       scene.advance(drill.i);
-      if (r.done) { setTimeout(() => { if (screen === 'lesson') finish(); }, 420); return; }
+      // shu orada dars qayta boshlangan bo'lsa (Tab), eski taymer yangi darsga natija yozmaydi
+      const finished = drill;
+      if (r.done) { setTimeout(() => { if (screen === 'lesson' && drill === finished) finish(); }, 420); return; }
     } else {
       scene.shake();
       reveal();
@@ -312,6 +324,7 @@ export function initTrain({ root, getWords, getLook }) {
   }
 
   function renderQuizQ() {
+    focusMode('quiz');
     screen = 'quizrun';
     const f = quiz.order[quiz.i];
     root.innerHTML = `
@@ -348,8 +361,9 @@ export function initTrain({ root, getWords, getLook }) {
       quiz.missed[want] = (quiz.missed[want] || 0) + 1;
       hints.showFinger(want, true); // to'g'ri tugmalar ko'rsatiladi
     }
+    const asked = quiz;
     setTimeout(() => {
-      if (screen !== 'quizrun') return;
+      if (screen !== 'quizrun' || quiz !== asked) return;
       quiz.i++;
       if (quiz.i >= QUIZ_LEN) finishQuiz();
       else renderQuizQ();
@@ -360,6 +374,7 @@ export function initTrain({ root, getWords, getLook }) {
     const acc = Math.round((quiz.ok / QUIZ_LEN) * 1000) / 10;
     const saved = saveLesson('quiz', { acc, wpm: 0 });
     sound.done(saved.stars === 3);
+    focusMode('');
     screen = 'quizdone';
     const missed = Object.keys(quiz.missed).map(Number).sort((a, b) => quiz.missed[b] - quiz.missed[a]);
     root.innerHTML = `

@@ -167,6 +167,48 @@ test('p2p: yo\'q kod — "topilmadi", keyin to\'g\'ri kod bilan kirish ishlaydi'
   assert.equal((await c.waitFor((m) => m.t === 'joined')).code, code);
 });
 
+// PeerJS xizmati birinchi `fail` ta ro'yxatdan o'tishni rad etadi (429 brauzerda 'network' xatosi bo'lib keladi)
+function busyNetwork(fail) {
+  const Base = fakeNetwork();
+  const stats = { left: fail, tried: 0 };
+  class BusyPeer extends Base {
+    constructor(id) {
+      super(id);
+      stats.tried++;
+      if (stats.left > 0) {
+        stats.left--;
+        const emit = this.emit.bind(this);
+        this.emit = (e, ...a) => (e === 'open' ? emit('error', { type: 'network' }) : emit(e, ...a));
+      }
+    }
+  }
+  return { Peer: BusyPeer, stats };
+}
+
+test("p2p: xizmat vaqtincha rad etsa, xona ochish va kirish o'zi qayta uriniladi", async () => {
+  const { Peer, stats } = busyNetwork(2);
+  const { host, code } = await hostRoom(Peer);
+  assert.equal(stats.tried, 3, 'ikki rad javobidan keyin uchinchisida ochildi');
+  assert.ok(!host.msgs.some((m) => m.t === 'error'));
+  stats.left = 2;
+  const { c: ali, joined } = await student(Peer, code, 'Ali');
+  assert.equal(joined.t, 'joined');
+  assert.ok(!ali.msgs.some((m) => m.t === 'error'));
+});
+
+test("p2p: xizmat umuman javob bermasa, 3 urinishdan keyin tushunarli xato; keyin yana urinish mumkin", async () => {
+  const { Peer, stats } = busyNetwork(100);
+  const c = client(Peer);
+  c.send({ t: 'join', code: '1234', name: 'Ali' });
+  assert.equal((await c.waitFor((m) => m.t === 'error')).code, 'p2p');
+  await sleep(60);
+  assert.equal(stats.tried, 3, 'cheksiz urinilmaydi');
+  stats.left = 0;
+  c.msgs.length = 0;
+  c.send({ t: 'join', code: '1234', name: 'Ali' });
+  assert.equal((await c.waitFor((m) => m.t === 'error')).code, 'notfound');
+});
+
 test('p2p: band kod bo\'lsa boshqa kod tanlanadi', async () => {
   const Peer = fakeNetwork();
   const first = await hostRoom(Peer, false, { random: () => 0.1234 });

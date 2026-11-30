@@ -9,7 +9,7 @@ import { esc } from './esc.js';
 // Natija: { name, skin, hat } yoki bekor qilinsa null. hat: '' — asl shapka, 'none' — shapkasiz
 export function openProfile({ name = '', skin = DEFAULT_SKIN, hat = '', first = false, editName = true } = {}) {
   return new Promise((resolve) => {
-    setModalOpen(true);
+    setModalOpen(true, () => close(null));
     const root = document.getElementById('modal-root');
     let chosen = skinById(skin).id;
     let chosenHat = hat;

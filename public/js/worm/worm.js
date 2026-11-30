@@ -6,6 +6,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const HIT_MS = 350;   // titrash davomiyligi
 const SLOW_MS = 900;  // sekinlashish davomiyligi
 export const LANE_H = 124; // bitta qatorning balandligi (u = 1 da)
+export const COMPACT_H = 76; // zich ko'rinish (proyektorda ko'p qurt): ism ustida emas, chapda turadi
 
 function svgEl(tag, attrs, parent) {
   const e = document.createElementNS(NS, tag);
@@ -65,11 +66,25 @@ export class Lane {
     if (this.hx0 !== undefined) this.render(0);
   }
 
+  // Qator o'lchami va ko'rinishini o'zgartiradi; keyin layout() chaqiriladi.
+  // gutter — zich ko'rinishda ism uchun chapdagi joy kengligi (0 — oddiy ko'rinish)
+  setScale(u, gutter = 0) {
+    this.u = u;
+    this.gutter = gutter;
+    this.setName(this.name);
+  }
+
   setName(name) {
-    this.nameEl.textContent = name;
-    this.fs = Math.max(10, 12.5 * this.u);
+    this.name = name;
+    this.fs = this.gutter ? clamp(COMPACT_H * this.u * 0.36, 11, 16) : Math.max(10, 12.5 * this.u);
+    let shown = name;
+    if (this.gutter) { // uzun ism ajratilgan joyga sig'dirib qisqartiriladi
+      const max = Math.max(4, Math.floor((this.gutter - 22) / (0.6 * this.fs)));
+      if (name.length > max) shown = `${name.slice(0, max - 1)}…`;
+    }
+    this.nameEl.textContent = shown;
     this.nameEl.setAttribute('font-size', this.fs);
-    this.nameHalf = (name.length * 0.6 * this.fs) / 2 + 9; // nishonchaning yarim kengligi
+    this.nameHalf = (shown.length * 0.6 * this.fs) / 2 + 9; // nishonchaning yarim kengligi
     this.tag.setAttribute('width', this.nameHalf * 2);
     this.tag.setAttribute('height', this.fs + 9);
   }
@@ -80,42 +95,44 @@ export class Lane {
     const u = this.u;
     this.width = width;
     this.len = 76 * u;           // qurt uzunligi (dumidan burnigacha)
-    this.gy = 100 * u;           // qurt turgan yer chizig'i
-    this.hx0 = 12 * u + this.len;
+    const left = this.gutter || 0;
+    const gy = (this.gutter ? COMPACT_H - 8 : 100) * u; // qurt turgan yer chizig'i
+    this.gy = gy;
+    this.hx0 = left + 12 * u + this.len;
     this.hx1 = Math.max(this.hx0 + 50, width - (flag ? 40 : 18) * u - 8);
 
     this.decor.replaceChildren();
-    svgEl('rect', { x: 0, y: 96 * u, width, height: 13 * u, rx: 6.5 * u, class: 'tr-ground' }, this.decor);
+    svgEl('rect', { x: left, y: gy - 4 * u, width: Math.max(0, width - left), height: 13 * u, rx: 6.5 * u, class: 'tr-ground' }, this.decor);
     // maysa o'tlari (bir marta chiziladi, animatsiyaga aralashmaydi)
-    for (let x = 26 * u, i = 0; x < width - 10; x += (34 + ((i * 17) % 22)) * u, i++) {
+    for (let x = left + 26 * u, i = 0; x < width - 10; x += (34 + ((i * 17) % 22)) * u, i++) {
       const h = (6 + ((i * 7) % 5)) * u;
-      svgEl('path', { d: `M${x} ${96 * u}q-${1 * u} -${h * 0.6} -${3 * u} -${h}M${x} ${96 * u}q${1.5 * u} -${h * 0.7} ${4 * u} -${h * 0.9}`, class: 'tr-tuft' }, this.decor);
+      svgEl('path', { d: `M${x} ${gy - 4 * u}q-${1 * u} -${h * 0.6} -${3 * u} -${h}M${x} ${gy - 4 * u}q${1.5 * u} -${h * 0.7} ${4 * u} -${h * 0.9}`, class: 'tr-tuft' }, this.decor);
     }
     if (target !== null) {
       const x = this.xAt(target);
       const fs = Math.max(9, 11 * u);
       const w = label.length * 0.62 * fs + 16;
-      svgEl('line', { x1: x, x2: x, y1: 38 * u, y2: 110 * u, class: 'tr-target' }, this.decor);
+      svgEl('line', { x1: x, x2: x, y1: gy - 62 * u, y2: gy + 10 * u, class: 'tr-target' }, this.decor);
       if (label) {
-        svgEl('rect', { x: x - w / 2, y: 117 * u - fs * 0.5 - 4, width: w, height: fs + 8, rx: (fs + 8) / 2, class: 'tr-flag' }, this.decor);
-        const t = svgEl('text', { x, y: 117 * u, class: 'tr-label', 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': fs }, this.decor);
+        svgEl('rect', { x: x - w / 2, y: gy + 17 * u - fs * 0.5 - 4, width: w, height: fs + 8, rx: (fs + 8) / 2, class: 'tr-flag' }, this.decor);
+        const t = svgEl('text', { x, y: gy + 17 * u, class: 'tr-label', 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': fs }, this.decor);
         t.textContent = label;
       }
     }
     if (flag) {
       const fx = this.hx1 + 24 * u;
       const s = 5 * u;
-      svgEl('line', { x1: fx, x2: fx, y1: 40 * u, y2: 108 * u, class: 'tr-pole' }, this.decor);
+      svgEl('line', { x1: fx, x2: fx, y1: gy - 60 * u, y2: gy + 8 * u, class: 'tr-pole' }, this.decor);
       for (let c = 0; c < 2; c++) {
         for (let r = 0; r < 6; r++) {
-          svgEl('rect', { x: fx + c * s, y: 40 * u + r * s, width: s, height: s, class: (c + r) % 2 ? 'tr-chk-a' : 'tr-chk-b' }, this.decor);
+          svgEl('rect', { x: fx + c * s, y: gy - 60 * u + r * s, width: s, height: s, class: (c + r) % 2 ? 'tr-chk-a' : 'tr-chk-b' }, this.decor);
         }
       }
     }
 
-    this.glow.setAttribute('y', 94.5 * u);
+    this.glow.setAttribute('y', gy - 5.5 * u);
     this.glow.setAttribute('height', 9 * u);
-    this.trail.setAttribute('y', 96.5 * u);
+    this.trail.setAttribute('y', gy - 3.5 * u);
     this.trail.setAttribute('height', 5 * u);
     this.halo.setAttribute('r', 40 * u);
     this.lines.forEach((l, i) => {
@@ -206,11 +223,12 @@ export class Lane {
     this.halo.setAttribute('opacity', (this.tl * 0.32).toFixed(2));
 
     // shilliq iz
-    const w = Math.max(0, x - this.len * 0.62 - 6 * u);
-    this.trail.setAttribute('x', 6 * u);
+    const start = (this.gutter || 0) + 6 * u;
+    const w = Math.max(0, x - this.len * 0.62 - start);
+    this.trail.setAttribute('x', start);
     this.trail.setAttribute('width', w);
     this.trail.setAttribute('opacity', (0.32 + this.tl * 0.4).toFixed(2));
-    this.glow.setAttribute('x', 6 * u);
+    this.glow.setAttribute('x', start);
     this.glow.setAttribute('width', w);
     this.glow.setAttribute('opacity', (this.tl * 0.45).toFixed(2));
 
@@ -221,12 +239,12 @@ export class Lane {
       this.lines[i].setAttribute('opacity', (this.tl * 0.8).toFixed(2));
     }
 
-    // ism nishonchasi qurt ustida turadi
-    const nx = clamp(x - 36 * u, this.nameHalf + 4, this.width - this.nameHalf - 4);
-    const bob = Math.sin(this.phase * 0.5) * moving * u * 1.5;
+    // ism nishonchasi qurt ustida turadi (zich ko'rinishda — chapda qo'zg'almaydi)
+    const nx = this.gutter ? this.nameHalf + 1 : clamp(x - 36 * u, this.nameHalf + 4, this.width - this.nameHalf - 4);
+    const ny = this.gutter ? this.gy - 18 * u : 16 * u + Math.sin(this.phase * 0.5) * moving * u * 1.5;
     this.nameEl.setAttribute('x', nx.toFixed(1));
-    this.nameEl.setAttribute('y', (16 * u + bob).toFixed(1));
+    this.nameEl.setAttribute('y', ny.toFixed(1));
     this.tag.setAttribute('x', (nx - this.nameHalf).toFixed(1));
-    this.tag.setAttribute('y', (16 * u + bob - (this.fs + 9) / 2).toFixed(1));
+    this.tag.setAttribute('y', (ny - (this.fs + 9) / 2).toFixed(1));
   }
 }

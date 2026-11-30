@@ -32,7 +32,7 @@ const TIME_REFILL = 40;   // shuncha so'z qolganda yangilari qo'shiladi
 
 let meta;
 const data = {};          // data[lang] = { words, quotes }
-let view, panels, track, me, session, gen, ticker, train;
+let view, panels, track, me, session, gen, ticker, train, rooms;
 let trackMax = 1;         // trassa oxiriga to'g'ri keladigan belgilar soni
 let baseWords = [];
 let quote = null;
@@ -213,6 +213,7 @@ function finish(seconds) {
   $('test').hidden = true;
   renderPb();
   lastResult = { res, level, record, label: testLabel() };
+  window.scrollTo(0, 0); // yozish paytida surilgan bo'lsa, natija boshidan ko'rinsin
   renderResultScreen();
   sound.done(record.isRecord);
 }
@@ -243,6 +244,8 @@ function afterInput(r) {
     document.body.classList.add('typing');
     view.setIdle(false);
     ticker = setInterval(onTick, 50);
+    // past ekranda (kichik noutbuk) yoziladigan matn pastda qolib ketmasin
+    $('viewport').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
   for (const i of r.paint) view.paint(i, session.words[i], session.typed[i], i < session.idx);
   view.moveCaret(session.idx, session.typed[session.idx].length);
@@ -341,8 +344,9 @@ async function textModal() {
 // Ism va qurtni tanlash. Birinchi kirishda avtomatik ochiladi; "Keyinroq" bosilsa standart qurt qoladi.
 async function profileModal(first = false) {
   const r = await openProfile({ name: S.name, skin: S.skin || DEFAULT_SKIN, hat: S.hat, first });
-  if (r) change({ name: r.name, skin: r.skin, hat: r.hat }, { restart: false });
-  else if (first) change({ skin: S.skin || DEFAULT_SKIN }, { restart: false });
+  if (r) await change({ name: r.name, skin: r.skin, hat: r.hat }, { restart: false });
+  else if (first) await change({ skin: S.skin || DEFAULT_SKIN }, { restart: false });
+  rooms?.syncName(); // havola bilan birinchi marta kirgan o'quvchi ismini ikki marta yozmasin
 }
 
 function setMode(m) {
@@ -404,7 +408,14 @@ async function init() {
     $('train').hidden = key !== 'train';
   };
   section('practice');
-  const closeTrain = () => { if (current === 'train') { train.close(); section('practice'); } };
+  const closeTrain = () => {
+    if (current !== 'train') return;
+    train.close();
+    section('practice');
+    // mashq yashirin turganda o'lchamlarni hisoblab bo'lmaydi (til, shrift yoki oyna o'zgargan bo'lishi mumkin)
+    relayout();
+    if (state === 'result') window.dispatchEvent(new Event('resize')); // grafik qayta chiziladi
+  };
   const openTrain = () => {
     if (current === 'train') return;
     if (rooms.isActive()) rooms.exit();
@@ -414,7 +425,7 @@ async function init() {
     section('train');
     train.open();
   };
-  const rooms = initRooms({
+  rooms = initRooms({
     S,
     meta,
     hooks: {

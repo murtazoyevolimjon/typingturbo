@@ -18,7 +18,7 @@ export const refreshSettings = () => current?.();
 // getS() — joriy sozlamalar; on.change(patch, { restart }) — o'zgartirish
 export function openSettings({ getS, languages, on }) {
   if (current) return;
-  setModalOpen(true);
+  setModalOpen(true, () => close());
   const root = document.getElementById('modal-root');
 
   const seg = (act, items, isOn) => `<div class="seg sm">${items.map(([val, label, extra]) => `<button type="button" tabindex="-1" data-act="${act}" data-val="${val}" class="${isOn(val) ? 'on' : ''} ${extra || ''}">${label}</button>`).join('')}</div>`;

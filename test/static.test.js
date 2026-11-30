@@ -32,6 +32,18 @@ test('matn fayllari public/data ichida va serverdan /data/... orqali beriladi', 
   }
 });
 
+test("port band bo'lsa server qulamaydi, tushunarli xato qaytaradi (npm start ikki marta)", async () => {
+  const first = createApp();
+  const port = await first.listen(0, '127.0.0.1');
+  const second = createApp();
+  try {
+    await assert.rejects(second.listen(port, '127.0.0.1'), { code: 'EADDRINUSE' });
+  } finally {
+    await second.close();
+    await first.close();
+  }
+});
+
 test('sahifa Chrome tarjimasidan himoyalangan (o\'zbekcha matn buzilmasin)', () => {
   const html = fs.readFileSync(path.join(ROOT, 'public', 'index.html'), 'utf8');
   assert.match(html, /<html[^>]*translate="no"/);

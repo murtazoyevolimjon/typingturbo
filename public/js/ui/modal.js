@@ -3,12 +3,15 @@ import { t } from '../i18n/index.js';
 // Umumiy modal: vaqt, so'z soni va o'z matnini kiritish uchun.
 // parse(value) -> { ok, value?, text }  — "text" foydalanuvchiga tushuntirish sifatida ko'rsatiladi.
 let open = false;
+let closer = null; // ochiq oynani tashqaridan yopish (masalan, poyga boshlanganda)
 export const isModalOpen = () => open;
-export const setModalOpen = (v) => { open = v; }; // boshqa modal oynalar (profil) ham o'yin tugmalarini to'xtatadi
+// boshqa modal oynalar (profil, sozlamalar) ham o'yin tugmalarini to'xtatadi; onClose — "bekor qilib yopish"
+export const setModalOpen = (v, onClose = null) => { open = v; closer = v ? onClose : null; };
+export const closeModal = () => closer?.();
 
 export function openModal({ title, hint = '', placeholder = '', initial = '', multiline = false, parse }) {
   return new Promise((resolve) => {
-    open = true;
+    setModalOpen(true, () => close(null));
     const root = document.getElementById('modal-root');
     root.innerHTML = `
       <div class="overlay">
@@ -40,7 +43,7 @@ export function openModal({ title, hint = '', placeholder = '', initial = '', mu
       okBtn.disabled = !current.ok;
     };
     const close = (value) => {
-      open = false;
+      setModalOpen(false);
       root.innerHTML = '';
       resolve(value);
     };

@@ -4,7 +4,7 @@ import { Race } from './race.js';
 import { shortDuration } from '../engine/timeparse.js';
 import { t } from '../i18n/index.js';
 import { durationFeedback } from '../i18n/format.js';
-import { openModal } from '../ui/modal.js';
+import { openModal, closeModal } from '../ui/modal.js';
 import { esc } from '../ui/esc.js';
 import { icon } from '../ui/icons.js';
 import { characterSvg, makeLook, DEFAULT_SKIN } from '../worm/skins.js';
@@ -354,6 +354,7 @@ export function initRooms({ S, meta, hooks }) {
   // ---------- poyga ----------
   function startRace(msg) {
     if (race && race.round === msg.round) return; // qayta ulanish: poyga davom etadi
+    closeModal(); // ochiq qolgan oyna (qurt tanlash, sozlamalar) yozuv maydonini to'sib qolmasin
     race?.dispose();
     race = null;
     const spectator = msg.words === undefined;
@@ -440,6 +441,16 @@ export function initRooms({ S, meta, hooks }) {
       return;
     }
     if (!me) renderEntry(errText(m)); else flash(errText(m));
+  });
+
+  // shu o'yinchi boshqa oynada ochildi (masalan, tab nusxalandi): bu oyna to'xtaydi, aks holda ikkalasi navbatma-navbat bir-birini uzadi
+  net.on('replaced', () => {
+    endRace();
+    saved = null; writeSession(null); me = null; room = null;
+    net.close();
+    net.connect(); // shu oynadan yana xona ochish yoki kirish mumkin bo'lsin
+    showBanner('');
+    renderEntry(t('e.replaced'));
   });
 
   net.on('closed', () => {
@@ -559,5 +570,11 @@ export function initRooms({ S, meta, hooks }) {
   // Sahifa yangilansa ham o'yinchi xonaga qaytadi (sessiya token bilan saqlangan)
   const hasSession = () => !!readSession()?.token;
 
-  return { open, exit, hashCode, hasSession, relang, isActive: () => active };
+  // profil oynasida ism yozilgach, kirish ekranidagi bo'sh ism maydonlari to'ldiriladi
+  function syncName() {
+    if (!active || screen !== 'entry' || !S.name) return;
+    for (const id of ['e-name1', 'e-name2']) if ($(id) && !$(id).value) $(id).value = S.name;
+  }
+
+  return { open, exit, hashCode, hasSession, relang, syncName, isActive: () => active };
 }

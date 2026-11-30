@@ -77,7 +77,12 @@ export class Room {
   }
 
   attach(p, ws) {
-    if (p.ws && p.ws !== ws) { p.ws.ctx = null; try { p.ws.close(4000, 'replaced'); } catch { /* ignore */ } }
+    if (p.ws && p.ws !== ws) {
+      const old = p.ws;
+      old.ctx = null;
+      send(old, { t: 'replaced' }); // eski oyna qayta ulanishga urinmasin
+      setTimeout(() => { try { old.close(4000, 'replaced'); } catch { /* ignore */ } }, 500); // xabar yetib borsin
+    }
     p.ws = ws;
     if (p.hostTimer) { clearTimeout(p.hostTimer); p.hostTimer = null; }
     if (!this.players.has(this.hostId)) this.hostId = p.id;

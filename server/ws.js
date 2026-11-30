@@ -5,6 +5,9 @@ import { handleClientMessage } from '../public/js/host/dispatch.js';
 // WebSocket ulanishlari. Vaqt sinxroni: mijoz "ping" yuboradi, server o'z soatini qaytaradi.
 export function attachWebSocket(httpServer, hub) {
   const wss = new WebSocketServer({ server: httpServer, maxPayload: 64 * 1024 });
+  // ws kutubxonasi HTTP server xatosini (masalan, port band) shu yerga ham uzatadi; tinglovchi bo'lmasa dastur qulaydi.
+  // Xatoning o'zini listen() qaytaradi (app.js).
+  wss.on('error', () => {});
 
   wss.on('connection', (ws) => {
     ws.isAlive = true;

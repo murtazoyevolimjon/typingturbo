@@ -2,7 +2,7 @@
 
 O'quv markazi uchun tez yozish o'yin-platformasi. Monkeytype uslubi, LAN'da internetsiz ishlaydi.
 
-> Holat: 1–3-bosqichlar tayyor (yakka rejim, qurt va turbo, xonalar, lobbi, 10 kishilik poyga, vaqt sinxroni). Replay, toj/konfetti, zaif harflar, soya qurt, natija kartochkasi keyingi bosqichlarda.
+> Holat: 1–3-bosqichlar tayyor (yakka rejim, qurt va turbo, xonalar, lobbi, 30 kishigacha poyga, vaqt sinxroni, Chiniqmoq). Replay, toj/konfetti, zaif harflar, soya qurt, natija kartochkasi keyingi bosqichlarda.
 
 ## Markazda musobaqa o'tkazish
 
@@ -16,7 +16,9 @@ O'quv markazi uchun tez yozish o'yin-platformasi. Monkeytype uslubi, LAN'da inte
 
 Boshqa kompyuterlar ochilmasa, Windows xavfsizlik devori 3000-portni to'sayotgan bo'lishi mumkin. Node.js uchun "Private networks" ga ruxsat bering. Hamma qurilma bir xil tarmoqda bo'lishi kerak.
 
-**Uzilish:** o'yinchining internet/Wi-Fi uzilsa, u yozishda davom etadi, ulanish qaytgach natijasi yuboriladi (boshqalarning poygasi to'xtamaydi). Sahifa yangilansa, o'yinchi joriy poygaga qayta qo'shila olmaydi, keyingi raundni kutadi. Host uzilsa, 10 soniyadan keyin boshqaruv keyingi o'yinchiga o'tadi.
+**Uzilish:** o'yinchining internet/Wi-Fi uzilsa, u yozishda davom etadi, ulanish qaytgach natijasi yuboriladi (boshqalarning poygasi to'xtamaydi). O'yinchi sahifani yangilasa, shu poygaga qaytadi va qolgan vaqtda yozadi, lekin yangilashdan oldin yozgani hisobga olinmaydi. Yangi o'quvchi poyga tugaguncha kira olmaydi. Bir o'quvchi ikkinchi oynada ochsa (tabni nusxalasa), yangi oyna ishlaydi, eskisi uziladi.
+
+**Host uzilsa:** `npm start` rejimida 10 soniyadan keyin boshqaruv keyingi o'yinchiga o'tadi. Vercel rejimida xona o'qituvchining brauzerida, shuning uchun u sahifani yopsa yoki yangilasa xona yopiladi.
 
 ## Qurt va poyga sahnasi
 
@@ -53,7 +55,7 @@ Shu kompyuterda:   http://localhost:3000
 O'quvchilar uchun: http://192.168.x.x:3000
 ```
 
-Sahifani `index.html` fayliga ikki marta bosib ochish ishlamaydi (brauzer ES modullarni `file://` dan bloklaydi). Doim `npm start` orqali oching.
+Sahifani `index.html` fayliga ikki marta bosib ochish ishlamaydi (brauzer ES modullarni `file://` dan bloklaydi). Doim `npm start` orqali oching. "Port 3000 band" chiqsa, dastur allaqachon ishlab turgan bo'lishi mumkin; boshqa portda ochish (PowerShell): `$env:PORT=3001; npm start`.
 
 ## Internetda joylash (Vercel)
 
@@ -64,7 +66,8 @@ Vercel WebSocket serverini qo'llamaydi, shuning uchun u yerda **xona uni ochgan 
 **Darsda bilish kerak:**
 - O'qituvchi xona ochgan sahifani musobaqa tugaguncha **yopmasin va yangilamasin** (xona o'sha yerda). Noutbuk uxlab qolmasin.
 - Internet kerak. Ba'zi tarmoqlar (qattiq firewall) ulanishni to'sishi mumkin: darsdan oldin ikkita qurilma bilan sinab ko'ring. Ishlamasa boshqa Wi-Fi yoki lokal rejimni (`npm start`) ishlating.
-- PeerJS xizmati bepul va kafolatsiz. Muhim musobaqa uchun lokal rejim eng ishonchlisi.
+- PeerJS xizmati bepul va kafolatsiz. Bitta internet manzilidan (maktabda hamma o'quvchi odatda bitta manzildan chiqadi) qisqa vaqtda juda ko'p ulanish bo'lsa, u vaqtincha rad etadi (HTTP 429). Bir necha soat ichida yuzlab sinov ulanishidan keyin shunday bo'ldi va blok qariyb bir soatga qo'yildi. Aniq chegara e'lon qilinmagan. Dastur qisqa uzilishda o'zi 2 marta qayta urinadi; baribir ulanmasa, sahifani ketma-ket yangilayvermang, lokal rejimga o'ting.
+- Muhim musobaqa uchun lokal rejim (`npm start`) eng ishonchlisi: unda PeerJS ishlatilmaydi.
 
 **Lokal rejim (`npm start`)** avvalgidek ishlaydi: xona o'qituvchi kompyuteridagi Node serverida, internet shart emas.
 

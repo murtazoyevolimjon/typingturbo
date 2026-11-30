@@ -11,7 +11,10 @@ createApp()
     console.log('');
   })
   .catch((err) => {
-    if (err.code === 'EADDRINUSE') console.error(`Port ${PORT} band. Boshqa port: PORT=3001 npm start`);
+    if (err.code === 'EADDRINUSE') {
+      console.error(`\n  Port ${PORT} band: Turbo Qurt allaqachon ishlab turgan bo'lishi mumkin (http://localhost:${PORT} ni oching).`);
+      console.error(`  Boshqa portda ochish: PowerShell'da  $env:PORT=${PORT + 1}; npm start\n`);
+    }
     else console.error(err);
     process.exit(1);
   });

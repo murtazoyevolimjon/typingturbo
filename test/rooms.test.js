@@ -74,6 +74,19 @@ test('xona 4 xonali kod bilan ochiladi, ism bilan qo\'shilinadi', async () => {
   c.ws.close();
 });
 
+test("bir xil kalit bilan ikkinchi oyna kirsa, eskisiga 'replaced' xabari boradi", async () => {
+  const { host, code } = await newRoom();
+  const { c: first, joined } = await joinAs(code, 'Ali');
+  const second = await client();
+  second.send({ t: 'join', code, name: 'Ali', token: joined.token });
+  assert.equal((await second.waitFor((m) => m.t === 'joined')).id, joined.id);
+  await first.waitFor((m) => m.t === 'replaced'); // mijoz shu xabarni olib qayta ulanishni to'xtatadi
+  const room = (await host.waitFor((m) => m.t === 'room' && m.room.players.length === 2)).room;
+  assert.equal(room.players.length, 2);
+  second.ws.close();
+  host.ws.close();
+});
+
 test("noto'g'ri kod va bir xil ismlar", async () => {
   const bad = await client();
   bad.send({ t: 'join', code: '0000x', name: 'Ali' });
