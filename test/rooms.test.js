@@ -262,3 +262,26 @@ test('ping/pong: server soatini qaytaradi', async () => {
   assert.equal(pong.c, 123);
   assert.ok(Math.abs(pong.s - t0) < 1000);
 });
+
+// "Xonadan chiqish" tugmasidan keyin o'sha sahifada yana xona ochish yoki qo'shilish ishlashi kerak
+test('xonadan chiqqandan keyin o\'sha ulanishda qayta qo\'shilish va yangi xona ochish ishlaydi', async () => {
+  const { code } = await newRoom(false);
+  const { c, joined } = await joinAs(code, 'Ali');
+  assert.equal(joined.t, 'joined');
+
+  c.send({ t: 'leave' });
+  c.send({ t: 'join', code, name: 'Ali' });
+  const again = await c.waitFor((m) => m.t === 'joined' && m.id !== joined.id);
+  assert.equal(again.code, code);
+
+  c.send({ t: 'leave' });
+  c.send({ t: 'create', name: 'Ali', plays: true });
+  const own = await c.waitFor((m) => m.t === 'joined' && m.code !== code);
+  assert.equal(own.room.hostId, own.id);
+
+  // yolg'iz egasi chiqsa xona yopiladi; shundan keyin ham yangi xona ochiladi
+  c.send({ t: 'leave' });
+  c.send({ t: 'create', name: 'Ali', plays: true });
+  const third = await c.waitFor((m) => m.t === 'joined' && m.id !== own.id && m.code !== code);
+  assert.ok(third.code);
+});

@@ -1,6 +1,6 @@
 import { WebSocketServer } from 'ws';
-import { parseMessage } from './protocol.js';
-import { send } from './rooms.js';
+import { parseMessage } from '../public/js/host/protocol.js';
+import { handleClientMessage } from '../public/js/host/dispatch.js';
 
 // WebSocket ulanishlari. Vaqt sinxroni: mijoz "ping" yuboradi, server o'z soatini qaytaradi.
 export function attachWebSocket(httpServer, hub) {
@@ -14,13 +14,7 @@ export function attachWebSocket(httpServer, hub) {
     ws.on('close', () => hub.disconnect(ws));
     ws.on('message', (data) => {
       const msg = parseMessage(data);
-      if (!msg) return;
-      switch (msg.t) {
-        case 'ping': send(ws, { t: 'pong', c: msg.c, s: Date.now() }); break;
-        case 'create': if (!ws.ctx) hub.create(ws, msg); break;
-        case 'join': if (!ws.ctx) hub.join(ws, msg); break;
-        default: if (ws.ctx) ws.ctx.room.handle(ws.ctx.player, msg);
-      }
+      if (msg) handleClientMessage(hub, ws, msg);
     });
   });
 

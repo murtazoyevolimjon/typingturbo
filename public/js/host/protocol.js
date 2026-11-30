@@ -1,6 +1,6 @@
 // Xabarlarni tekshirish va tozalash: mijozdan kelgan hech narsaga ishonilmaydi.
 import { RULES } from './winner.js';
-import { isSkin, isLook, DEFAULT_SKIN } from '../public/js/worm/skins.js';
+import { isSkin, isLook, DEFAULT_SKIN } from '../worm/skins.js';
 
 export const MAX_PLAYERS = 30; // bitta xonada (sinf 15-25 kishi bo'ladi)
 export const MIN_TIME = 5;

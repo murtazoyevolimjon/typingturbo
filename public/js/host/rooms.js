@@ -1,5 +1,5 @@
 // Xonalar xotirada turadi (bazasiz). Poyga davomida o'yinchilarning progressi FAQAT kuzatuvchi-hostga yuboriladi.
-import { randomBytes } from 'node:crypto';
+// Bu kod ikki joyda ishlaydi: Node serverida (npm start) va, server yo'q saytda (Vercel), xonani ochgan o'qituvchining brauzerida.
 import { DEFAULT_SETTINGS, MAX_PLAYERS, cleanName, cleanResult, cleanSettings, cleanSkin } from './protocol.js';
 import { rank } from './winner.js';
 
@@ -9,6 +9,9 @@ export function send(ws, msg) {
 }
 
 let nextId = 1;
+
+// qayta ulanish kaliti (Node va brauzerda bir xil ishlaydi)
+const newToken = () => Array.from(globalThis.crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('');
 
 export class Room {
   constructor(code, hub) {
@@ -67,7 +70,7 @@ export class Room {
     const base = cleanName(name) || 'Qurt';
     let unique = base;
     for (let i = 2; [...this.players.values()].some((p) => p.name === unique); i++) unique = `${base} ${i}`;
-    const p = { id: `p${nextId++}`, name: unique, skin: cleanSkin(skin), token: randomBytes(12).toString('hex'), ws, spectator, joinedAt: Date.now() };
+    const p = { id: `p${nextId++}`, name: unique, skin: cleanSkin(skin), token: newToken(), ws, spectator, joinedAt: Date.now() };
     this.players.set(p.id, p);
     if (!this.hostId) this.hostId = p.id;
     return p;
@@ -122,7 +125,9 @@ export class Room {
       case 'skin': return this.setSkin(p, msg.skin);
       case 'progress': return this.progress(p, msg);
       case 'finish': return this.finish(p, msg);
-      case 'leave': return this.remove(p);
+      case 'leave':
+        if (p.ws) p.ws.ctx = null; // shu ulanishdan yana xona ochish yoki qo'shilish mumkin bo'lsin
+        return this.remove(p);
       default: return undefined;
     }
   }
@@ -244,7 +249,7 @@ export class Room {
     const r = this.round;
     if (this.state !== 'race' || !r || Date.now() < r.endAt) return;
     const waiting = [...r.racers].some((id) => this.players.get(id)?.ws && !r.finished.has(id));
-    if (!waiting) setImmediate(() => this.finalize());
+    if (!waiting) setTimeout(() => this.finalize(), 0);
   }
 
   finalize() {
@@ -341,6 +346,7 @@ export class Hub {
   close(room) {
     room.destroy();
     room.broadcast({ t: 'closed' });
+    for (const p of room.players.values()) if (p.ws) p.ws.ctx = null;
     this.rooms.delete(room.code);
   }
 

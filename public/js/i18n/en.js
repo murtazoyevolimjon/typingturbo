@@ -313,4 +313,8 @@ export default {
   'quiz.perfect': 'You got them all right!',
   'train.blind': 'The keyboard is hidden: type by feel',
   'e.err.offline': 'Cannot reach the server. For competitions open the app from the server started with npm start (http://localhost:3000 or the address your teacher gave).',
+
+  // --- browser-to-browser competition (no server)
+  'err.p2p': 'Could not connect. Check the internet. If this network blocks the connection, try another Wi-Fi or a phone hotspot.',
+  'l.p2p.note': 'The room runs in this page: do not close or reload it until the competition is over.',
 };

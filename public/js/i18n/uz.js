@@ -322,4 +322,8 @@ export default {
   'quiz.perfect': "Hammasini to'g'ri topdingiz!",
   'train.blind': "Klaviatura yashirilgan: sezib yozing",
   'e.err.offline': "Serverga ulanib bo'lmadi. Musobaqa uchun 'npm start' bilan ishga tushirilgan serverdan (http://localhost:3000 yoki o'qituvchi bergan manzil) kiring.",
+
+  // --- brauzerlararo musobaqa (server yo'q saytda)
+  'err.p2p': "Ulanib bo'lmadi. Internetni tekshiring. Tarmoq ulanishni to'sayotgan bo'lsa, boshqa Wi-Fi yoki telefon internetini sinab ko'ring.",
+  'l.p2p.note': "Xona shu sahifada ishlaydi: musobaqa tugaguncha sahifani yopmang va yangilamang.",
 };

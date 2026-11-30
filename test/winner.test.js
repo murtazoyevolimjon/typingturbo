@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rank, scoreOf } from '../server/winner.js';
+import { rank, scoreOf } from '../public/js/host/winner.js';
 
 const e = (name, o = {}) => ({ id: name, name, status: 'ok', wpm: 50, acc: 95, correct: 200, wrongKeys: 5, ...o });
 const names = (list) => list.map((x) => x.name).join(',');

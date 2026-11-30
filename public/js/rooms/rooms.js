@@ -43,6 +43,7 @@ export function initRooms({ S, meta, hooks }) {
   let lastCode = '';
   let active = false;
   let offlineTimer = 0;        // server javob bermasa kirish ekranida sabab ko'rsatadi
+  let waitTimer = 0;           // xona ochish/qo'shilish javobi kechiksa
   let screen = 'none';        // none | connecting | entry | lobby | race | results | busy
 
   const mySkin = () => makeLook(S.skin || DEFAULT_SKIN, S.hat);
@@ -127,30 +128,46 @@ export function initRooms({ S, meta, hooks }) {
 
   function doCreate() {
     const name = $('e-name1').value.trim();
-    if (!name) { $('e-err').textContent = t('e.err.name'); return; }
+    if (!name) { entryMsg(t('e.err.name')); return; }
     rememberName(name);
     const plays = root.querySelector('input[name=role]:checked').value === 'play';
     saved = { code: null, token: null, name, creating: { name, plays } };
-    if (!net.send({ t: 'create', name, plays, skin: mySkin() })) offline();
+    if (!net.send({ t: 'create', name, plays, skin: mySkin() })) offline(); else waiting();
   }
 
   function doJoin() {
     const code = $('e-code').value.trim();
     const name = $('e-name2').value.trim();
-    if (!/^\d{4}$/.test(code)) { $('e-err').textContent = t('e.err.code'); return; }
-    if (!name) { $('e-err').textContent = t('e.err.name'); return; }
+    if (!/^\d{4}$/.test(code)) { entryMsg(t('e.err.code')); return; }
+    if (!name) { entryMsg(t('e.err.name')); return; }
     rememberName(name);
     lastCode = code;
     saved = { code, token: null, name };
-    if (!net.send({ t: 'join', code, name, skin: mySkin() })) offline();
+    if (!net.send({ t: 'join', code, name, skin: mySkin() })) offline(); else waiting();
   }
 
-  // Server bilan aloqa yo'q (masalan, sayt statik hostingda va Node serveri ulanmagan)
+  // kirish ekranidagi xabar: xato (qizil) yoki holat (kulrang)
+  function entryMsg(text, info = false) {
+    const el = $('e-err');
+    if (!el) return;
+    el.textContent = text;
+    el.classList.toggle('info', info);
+  }
+
+  // javob kelguncha holat ko'rsatiladi (brauzerlararo ulanish bir necha soniya olishi mumkin)
+  function waiting() {
+    entryMsg(t('e.connecting'), true);
+    clearTimeout(waitTimer);
+    waitTimer = setTimeout(() => {
+      if (active && screen === 'entry' && $('e-err')?.classList.contains('info')) entryMsg(t(net.p2pMode ? 'err.p2p' : 'e.err.offline'));
+    }, 25000);
+  }
+
+  // Server bilan aloqa yo'q
   function offline() {
     saved = null;
     net.connect();
-    const el = $('e-err');
-    if (el) el.textContent = t('e.err.offline');
+    entryMsg(t('e.err.offline'));
   }
 
   // ---------- lobbi ----------
@@ -188,6 +205,7 @@ export function initRooms({ S, meta, hooks }) {
             </div>
           </div>
         </section>
+        ${net.hosting ? `<p class="p2p-note">${t('l.p2p.note')}</p>` : ''}
         <section class="card pad players-card">
           <div class="card-head"><h3>${t('l.players')}</h3><span class="count" id="lb-count"></span></div>
           <ul id="lb-players" class="players"></ul>
@@ -493,18 +511,20 @@ export function initRooms({ S, meta, hooks }) {
       renderEntry();
     }
     net.connect();
-    if (net.connected && saved?.token) net.send({ t: 'join', code: saved.code, token: saved.token, name: saved.name, skin: mySkin() });
+    // saqlangan seans: aloqa hali tayyor bo'lmasa so'rov navbatda turadi
+    if (saved?.token) net.send({ t: 'join', code: saved.code, token: saved.token, name: saved.name, skin: mySkin() });
     // server javob bermasa (masalan, statik hostingda) foydalanuvchi sababini ko'radi
     clearTimeout(offlineTimer);
     offlineTimer = setTimeout(() => {
       const el = $('e-err');
-      if (active && !net.connected && screen === 'entry' && el && !el.textContent) el.textContent = t('e.err.offline');
+      if (active && !net.connected && !net.p2pMode && screen === 'entry' && el && !el.textContent) el.textContent = t('e.err.offline');
     }, 2500);
   }
 
   function exit() {
     if (!active) return;
     clearTimeout(offlineTimer);
+    clearTimeout(waitTimer);
     net.send({ t: 'leave' });
     saved = null; writeSession(null); me = null; room = null;
     endRace();

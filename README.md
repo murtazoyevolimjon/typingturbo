@@ -55,16 +55,20 @@ O'quvchilar uchun: http://192.168.x.x:3000
 
 Sahifani `index.html` fayliga ikki marta bosib ochish ishlamaydi (brauzer ES modullarni `file://` dan bloklaydi). Doim `npm start` orqali oching.
 
-## Internetda joylash (Vercel / Render)
+## Internetda joylash (Vercel)
 
-**Muhim:** musobaqa (xonalar) WebSocket serverini talab qiladi. Vercel kabi statik hostinglar WebSocket'ni qo'llamaydi, shuning uchun Vercel'da faqat **yakka mashq va Chiniqmoq** ishlaydi. Musobaqa uchun ikki yo'l bor:
+Vercel'da hamma narsa, jumladan **musobaqa ham**, ishlaydi. Qo'shimcha sozlash kerak emas (`vercel.json` tayyor).
 
-1. **Eng ishonchlisi: markazda lokal tarmoq.** O'qituvchi kompyuterida `npm start`, hamma bir Wi-Fi'da `http://<IP>:3000` ni ochadi. Internetga bog'liq emas, kechikish minimal (15-25 kishi muammosiz).
-2. **Onlayn:** Node serverini `render.yaml` orqali Render.com'ga (yoki Railway/Fly.io) joylang: "New → Blueprint" va shu GitHub repo'ni tanlang. Keyin ikki variant:
-   - sayt ham shu serverdan ochiladi (`https://<nom>.onrender.com`), hech narsa sozlash shart emas;
-   - sayt Vercel'da qolsa, `public/index.html` dagi `<meta name="tq-server" content="">` ga server manzilini yozing: `wss://<nom>.onrender.com`.
+Vercel WebSocket serverini qo'llamaydi, shuning uchun u yerda **xona uni ochgan o'qituvchining brauzerida** ishlaydi, o'quvchilar unga to'g'ridan-to'g'ri (WebRTC) ulanadi. Qurilmalar bir-birini topishi uchun [PeerJS](https://peerjs.com) ning bepul xizmati ishlatiladi; to'g'ridan ulanib bo'lmasa, ma'lumot uning TURN serveri orqali o'tadi.
 
-Render'ning bepul tarifi 15 daqiqa so'rov bo'lmasa uxlaydi (birinchi kirish ~30 soniya kutadi), musobaqa oldidan sahifani oching.
+**Darsda bilish kerak:**
+- O'qituvchi xona ochgan sahifani musobaqa tugaguncha **yopmasin va yangilamasin** (xona o'sha yerda). Noutbuk uxlab qolmasin.
+- Internet kerak. Ba'zi tarmoqlar (qattiq firewall) ulanishni to'sishi mumkin: darsdan oldin ikkita qurilma bilan sinab ko'ring. Ishlamasa boshqa Wi-Fi yoki lokal rejimni (`npm start`) ishlating.
+- PeerJS xizmati bepul va kafolatsiz. Muhim musobaqa uchun lokal rejim eng ishonchlisi.
+
+**Lokal rejim (`npm start`)** avvalgidek ishlaydi: xona o'qituvchi kompyuteridagi Node serverida, internet shart emas.
+
+**Ixtiyoriy: o'z serveringiz.** Node serverini `render.yaml` orqali Render.com'ga (yoki Railway/Fly.io) joylash mumkin. Sayt Vercel'da qolsa, `public/index.html` dagi `<meta name="tq-server" content="">` ga server manzilini yozing (`wss://<nom>.onrender.com`).
 ## Klaviatura
 
 | Tugma | Amal |
@@ -86,9 +90,10 @@ Vaqt birinchi harf bosilganda boshlanadi. Chap pastdagi **Sozlamalar** tugmasi m
 public/js/engine/   hisob-kitob (DOM'siz, testlanadi): typing, stats, textgen, timeparse, normalize, keys, fingers, lessons
 public/js/ui/       panellar, sozlamalar oynasi, Chiniqmoq (train, keyboard), matn ko'rinishi, modal, natija, grafik, tovush
 public/js/worm/     qurt, trassa va masshtab
-public/js/rooms/    ko'p o'yinchi: net (WebSocket + soat sinxroni), race, rooms (ekranlar)
+public/js/rooms/    ko'p o'yinchi: net (WebSocket yoki brauzerlararo p2p + soat sinxroni), race, rooms (ekranlar)
 public/css/         main.css, themes.css (yangi mavzu — bitta blok)
-server/             statik fayllar, WebSocket, xonalar (rooms), g'olibni aniqlash (winner), protokol tekshiruvi
+server/             Node: statik fayllar va WebSocket
+public/js/host/     xona mantig'i (rooms, winner, protokol, matn) - Node serveri va brauzerdagi xona egasi uchun umumiy
 public/data/        matnlar (JSON)
 test/               unit testlar (npm test)
 ```

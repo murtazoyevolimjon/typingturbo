@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SKINS, SKIN_IDS, DEFAULT_SKIN, skinById, isSkin, isLook, makeLook, resolveLook, characterMarkup, characterSvg } from '../public/js/worm/skins.js';
 import { HATS, HAT_IDS, isHat } from '../public/js/worm/hats.js';
-import { cleanSkin } from '../server/protocol.js';
+import { cleanSkin } from '../public/js/host/protocol.js';
 
 test('skins: kamida 8 ta, id va nomlar noyob', () => {
   assert.ok(SKINS.length >= 8);

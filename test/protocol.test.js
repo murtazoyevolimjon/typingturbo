@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanName, cleanSettings, cleanResult, parseMessage, DEFAULT_SETTINGS } from '../server/protocol.js';
+import { cleanName, cleanSettings, cleanResult, parseMessage, DEFAULT_SETTINGS } from '../public/js/host/protocol.js';
 
 test('cleanName: tozalaydi va qisqartiradi', () => {
   assert.equal(cleanName('  Ali   Vali '), 'Ali Vali');
