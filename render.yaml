@@ -1,9 +1,15 @@
-# Render.com: musobaqa serveri (WebSocket). "New -> Blueprint" orqali shu repo'ni ulang.
+# Render.com: musobaqa serveri (WebSocket).
+# Render panelida: New > Blueprint > shu repo yonidagi Connect > Deploy Blueprint.
+# Bepul tarif: 15 daqiqa hech kim kirmasa uxlaydi, uyg'onishi taxminan 1 daqiqa. Ochiq xona uni uyg'oq ushlab turadi.
 services:
   - type: web
     name: typingturbo
     runtime: node
     plan: free
+    region: frankfurt # server joylashuvi; yaratilgandan keyin o'zgartirib bo'lmaydi
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /info
+    envVars:
+      - key: NODE_VERSION # aniq versiya: aks holda Render eng yangi Node'ni oladi
+        value: "24"

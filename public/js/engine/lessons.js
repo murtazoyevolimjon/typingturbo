@@ -1,6 +1,8 @@
 // "Chiniqmoq": barmoqlarni to'g'ri qo'yishni o'rgatadigan darslar. DOM'ga bog'liq emas.
 // 3 bo'lim: harflar (barmoq-barmoq), sonlar, belgilar. Har bir dars — yangi tugmalar + shu paytgacha o'rganilganlar.
 // assist (1 → 0): klaviatura va qo'llar ko'rsatmasi darslar o'tgan sari xiralashadi, oxirida butunlay yo'qoladi.
+import { fingerOf } from './fingers.js';
+
 export const PASS_ACC = 90; // shundan past aniqlikda dars o'tilmagan hisoblanadi
 export const GROUP_IDS = ['letters', 'numbers', 'symbols'];
 
@@ -84,8 +86,7 @@ const PLAN = ['run', 'run', 'alt', 'block', 'mix', 'word', 'alt', 'mix', 'block'
 const PLAN_REVIEW = ['word', 'mix', 'word', 'alt', 'word', 'run', 'word', 'block']; // takrorlashda ko'proq haqiqiy so'z
 const BLOCKS = ['aabb', 'abba', 'aab', 'abb', 'aaab', 'abbb', 'abab'];
 
-function patternGroup(type, keys, rng) {
-  const a = pick(keys, rng);
+function patternGroup(type, keys, rng, a = pick(keys, rng)) {
   const rest = keys.filter((k) => k !== a);
   const b = rest.length ? pick(rest, rng) : a;
   if (type === 'run') return a.repeat(between(3, 5, rng));
@@ -179,6 +180,71 @@ export function drillWords(lesson, { count = 24, rng = Math.random, realWords = 
     push(w);
   }
   return out;
+}
+
+// ---------- Zaif harflar mashqi (yakka natija ekranidan) ----------
+export const WEAK_MAX = 5; // bitta mashqda eng ko'pi shuncha tugma
+
+// errList: [{ ch, count }] — xato qilingan belgilar. Katta va kichik harf bitta tugma; eng ko'p xato qilinganlari.
+export function weakKeys(errList, max = WEAK_MAX) {
+  const total = new Map();
+  for (const { ch, count } of errList) {
+    const k = ch.toLowerCase();
+    if (k.trim()) total.set(k, (total.get(k) || 0) + count);
+  }
+  return [...total].sort((a, b) => b[1] - a[1]).slice(0, max).map(([k]) => k);
+}
+
+// Barmoqning asosiy qatordagi tugmasi: zaif tugmaga undan cho'zilib va qaytib mashq qilinadi (frfr, l.l.)
+const ANCHOR = { 0: 'a', 1: 's', 2: 'd', 3: 'f', 6: 'j', 7: 'k', 8: 'l', 9: ';' };
+const anchorFor = (key) => {
+  const a = ANCHOR[fingerOf(key)];
+  return a && a !== key ? a : null;
+};
+
+const WEAK_PLAN = ['run', 'word', 'alt', 'word', 'mix', 'word', 'block', 'word'];
+const WEAK_GROUP = 6; // xodaga sig'adigan eng uzun guruh
+
+// Zaif tugmali "so'z": mos haqiqiy so'z; bo'lmasa raqam guruhi, harf namunasi yoki tinish belgisi qo'shilgan qisqa so'z
+function weakWord(key, realWords, rng) {
+  const real = realWords.filter((w) => w.length >= 2 && w.length <= WEAK_GROUP && w.includes(key));
+  if (real.length) return pick(real, rng);
+  if (/\d/.test(key)) {
+    const other = pick([...'0123456789'], rng);
+    return `${key}${other}${key}${other}`;
+  }
+  if (/\p{L}/u.test(key)) {
+    const pool = /\p{Script=Cyrillic}/u.test(key) ? [key, 'а', 'о'] : [key, anchorFor(key) || 'a', 'e'];
+    return pseudoWord(pool, [key], between(3, 4, rng), rng);
+  }
+  const short = realWords.filter((w) => w.length >= 2 && w.length <= 4 && /^\p{L}+$/u.test(w));
+  const base = short.length ? pick(short, rng) : 'as';
+  if (WRAP[key]) return WRAP[key](base);
+  if (key === "'" || key === '-') return `${base[0]}${key}${base.slice(1)}`;
+  return `${base}${key}`;
+}
+
+// Natijadagi zaif tugmalardan mashq: namunalar va shu tugmali so'zlar navbatlashadi; har bir tugma albatta uchraydi.
+export function weakSequence(keys, { chars = 64, rng = Math.random, realWords = [] } = {}) {
+  const out = [];
+  let len = 0;
+  for (let i = 0; keys.length && i < 40; i++) {
+    if (len >= chars && i >= keys.length * 2) break; // har bir tugma kamida bir marta namunada va bir marta so'zda
+    const key = keys[Math.floor(i / 2) % keys.length];
+    const type = WEAK_PLAN[i % WEAK_PLAN.length];
+    let w;
+    if (type === 'word') {
+      w = weakWord(key, realWords, rng);
+    } else {
+      const partner = anchorFor(key) || keys.find((k) => k !== key) || key;
+      w = patternGroup(type, [key, partner], rng, key).slice(0, 5);
+      if (!w.includes(key)) w = key + w.slice(1);
+    }
+    if (w === out[out.length - 1]) continue;
+    out.push(w);
+    len += (len ? 1 : 0) + w.length;
+  }
+  return out.join(' ');
 }
 
 // Qurt xodalardan sakraydigan mashq: so'zlar probel bilan ulangan belgilar qatori (probel — bosh barmoq).

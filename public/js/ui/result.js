@@ -18,9 +18,11 @@ const tile = (label, value, unit = '', bar = null) => `
   </div>`;
 
 // info: { res, level, label, record: { isRecord, prev } }
-export function showResult(root, { res, level, label, record }, { onNext, onRepeat }) {
+export function showResult(root, { res, level, label, record }, { onNext, onRepeat, onWeak, onCard }) {
   const c = res.counts;
   const wpm = t('unit.wpm');
+  const extra = (res.errList.length && onWeak ? `<button type="button" data-r="weak" class="btn">${icon('target', 18)} ${t('weak.btn')}</button>` : '')
+    + (res.wpm > 0 && onCard ? `<button type="button" data-r="card" class="btn">${icon('image', 18)} ${t('card.btn')}</button>` : '');
   const errs = res.errList.length
     ? res.errList.map((e) => `<span class="errchip"><b>${esc(e.ch)}</b><i>×${e.count}</i></span>`).join('')
     : `<span class="muted">${t('rs.errs.none')}</span>`;
@@ -40,9 +42,10 @@ export function showResult(root, { res, level, label, record }, { onNext, onRepe
           <p class="muted">${esc(label)}</p>
           ${recordHtml}
         </div>
-        <div class="rs-actions">
+        <div class="rs-actions${extra ? ' grid' : ''}">
           <button type="button" data-r="next" class="btn primary">${icon('refresh', 18)} ${t('rs.next')} <kbd>Enter</kbd></button>
           <button type="button" data-r="repeat" class="btn">${t('rs.repeat')} <kbd>Tab</kbd></button>
+          ${extra}
         </div>
       </section>
 
@@ -84,6 +87,8 @@ export function showResult(root, { res, level, label, record }, { onNext, onRepe
 
   root.querySelector('[data-r=next]').addEventListener('click', onNext);
   root.querySelector('[data-r=repeat]').addEventListener('click', onRepeat);
+  root.querySelector('[data-r=weak]')?.addEventListener('click', onWeak);
+  root.querySelector('[data-r=card]')?.addEventListener('click', onCard);
   root.hidden = false;
   const canvas = root.querySelector('#chart');
   current = { canvas, series: res.series };

@@ -2,7 +2,7 @@
 
 O'quv markazi uchun tez yozish o'yin-platformasi. Monkeytype uslubi, LAN'da internetsiz ishlaydi.
 
-> Holat: 1–3-bosqichlar tayyor (yakka rejim, qurt va turbo, xonalar, lobbi, 30 kishigacha poyga, vaqt sinxroni, Chiniqmoq). Replay, toj/konfetti, zaif harflar, soya qurt, natija kartochkasi keyingi bosqichlarda.
+> Holat: yakka rejim, qurt va turbo, xonalar, lobbi, 30 kishigacha poyga, vaqt sinxroni, Chiniqmoq, g'oliblar shohsupasi (toj va konfetti), zaif harflar mashqi va natija rasmi tayyor. Replay va soya qurt keyingi bosqichlarda.
 
 ## Markazda musobaqa o'tkazish
 
@@ -13,6 +13,9 @@ O'quv markazi uchun tez yozish o'yin-platformasi. Monkeytype uslubi, LAN'da inte
 3. Lobbida 4 xonali kod va havola chiqadi. O'quvchilar havolani ochadi yoki asosiy sahifada kodni kiritadi (faqat ism kerak, ro'yxatdan o'tish yo'q). Maksimum 30 o'yinchi, 31-chisiga "Xona to'ldi" chiqadi.
 4. Host vaqtni (⚙ bilan `90`, `2m`, `1m30s` ham), matn turi va tilini, punctuation/numbers, g'olibni aniqlash qoidasini va minimal aniqlikni (standart 80%) sozlaydi, so'ng **boshlash** ni bosadi. 3-2-1 sanog'idan keyin hamma bir vaqtda boshlaydi va bir xil matn oladi.
 5. Poyga davomida o'yinchi faqat o'z qurtini ko'radi. Vaqt tugagach natijalar hammaga birdan ochiladi. **qayta o'ynash** yangi matn bilan shu guruhni qayta boshlaydi.
+6. Natijalar tepasida **g'oliblar shohsupasi** chiqadi: avval 3-o'rin, keyin 2-o'rin, oxirida 1-o'rin; boshiga toj tushadi va konfetti yog'adi (Sozlamalarda tovush yoqilgan bo'lsa, g'alaba ohangi ham). Aniqligi pastlar shohsupaga chiqmaydi. O'rin olgan har bir o'quvchi **Natija rasmi** tugmasi bilan o'z natijasini rasm qilib oladi.
+
+**Bexosdan chiqishdan himoya:** o'qituvchi (xona boshlig'i) chap menyudagi Mashq yoki Chiniqmoqni, logotipni, "Mashqqa qaytish" yoki "Xonadan chiqish"ni bossa, avval **Rostdan chiqasizmi?** deb so'raladi. Poyga paytida chiqmoqchi bo'lgan o'quvchidan ham so'raladi. Standart tanlov "Qolish": tasodifiy Enter, probel yoki Esc hech narsani yopmaydi.
 
 Boshqa kompyuterlar ochilmasa, Windows xavfsizlik devori 3000-portni to'sayotgan bo'lishi mumkin. Node.js uchun "Private networks" ga ruxsat bering. Hamma qurilma bir xil tarmoqda bo'lishi kerak.
 
@@ -41,6 +44,15 @@ Chap paneldagi **Chiniqmoq** bo'limi uch qismdan iborat. Hammasida ekrandagi kla
 **Ko'rsatma xiralashadi:** birinchi darslarda klaviatura, qo'llar va yozuv to'liq ko'rinadi, keyin xira bo'ladi, oxirgi darslarda butunlay yashirinadi (sezib yozasiz). Yashirin darsda xato bosilsa, to'g'ri tugma qisqa vaqt ko'rsatiladi.
 
 Aniqlik 90% dan yuqori bo'lsa dars o'tilgan (95% — 2, 99% — 3 yulduz). Natijalar brauzerda (`tq.train`) saqlanadi. Darslar lotin QWERTY klaviaturasi uchun. Darslar ro'yxati va mashq yaratish — `public/js/engine/lessons.js`, barmoqlar xaritasi — `engine/fingers.js`, mashq hisobi — `engine/drill.js`, xodalar sahnasi — `ui/logscene.js`.
+
+**Xato harflar mashqi:** Mashq natijasidagi **Xato harflarni mashq qilish** tugmasi eng ko'p xato qilingan tugmalardan (5 tagacha) shaxsiy mashq tuzadi: har biri barmoqning asosiy tugmasi bilan almashib keladi (`frfr`, `l.l.`) va shu tugmali so'zlar aralashadi. Lotin harflarida klaviatura va qo'llar ko'rsatiladi, ruscha harflar klaviaturasiz mashq qilinadi. `Tab` — shu mashq qaytadan, `Enter` — yangisi, `Esc` — natijaga qaytish. Darslar yulduzlariga ta'sir qilmaydi.
+
+## Natija rasmi
+
+Mashq natijasida va musobaqada o'rin olgan o'yinchida **Natija rasmi** tugmasi bor: qurt, ism, tezlik, aniqlik va o'rin tushirilgan 1080×1080 rasm. **Yuklab olish** hamma joyda ishlaydi; **Nusxalash** (Telegram'da `Ctrl+V`) faqat `https` saytda yoki `localhost` da chiqadi, `npm start` bilan `http://192.168...` orqali kirgan o'quvchida bu tugma bo'lmaydi.
+
+O'quv markazingiz nomi rasm tepasida chiqishi uchun `public/js/config.js` dagi `CENTER_NAME` ga yozing.
+
 ## Ishga tushirish
 
 ```
@@ -71,7 +83,22 @@ Vercel WebSocket serverini qo'llamaydi, shuning uchun u yerda **xona uni ochgan 
 
 **Lokal rejim (`npm start`)** avvalgidek ishlaydi: xona o'qituvchi kompyuteridagi Node serverida, internet shart emas.
 
-**Ixtiyoriy: o'z serveringiz.** Node serverini `render.yaml` orqali Render.com'ga (yoki Railway/Fly.io) joylash mumkin. Sayt Vercel'da qolsa, `public/index.html` dagi `<meta name="tq-server" content="">` ga server manzilini yozing (`wss://<nom>.onrender.com`).
+## O'z serveringiz (Render, ixtiyoriy)
+
+O'z serveringiz bo'lsa, internetdagi musobaqa PeerJS'ga bog'liq bo'lmaydi: xona o'qituvchi brauzerida emas, serverda turadi. Sayt Vercel'da qoladi.
+
+1. Oxirgi kod GitHub'da bo'lsin (`render.yaml` shu repo ichida).
+2. https://dashboard.render.com da hisob oching (GitHub bilan kirish qulay).
+3. **New > Blueprint** → `typingturbo` repo yonidagi **Connect** → Blueprint nomi va `main` branch → **Deploy Blueprint**. `render.yaml` Frankfurt serveri, bepul tarif va Node 24 ni belgilaydi (server joyini keyin o'zgartirib bo'lmaydi).
+4. Deploy tugagach servis manzilini oching (`https://….onrender.com`) — sayt ochilsa, server tayyor.
+5. Shu manzilni `public/index.html` dagi `<meta name="tq-server" content="">` ichiga yozing va GitHub'ga push qiling. Vercel saytida xona ochilganda "sahifani yopmang" eslatmasi chiqmasa, server ishlayapti.
+
+`npm start` (lokal rejim) bundan o'zgarmaydi: lokal manzildan ochilgan sahifa doim o'z serveridan foydalanadi.
+
+**Bepul tarif cheklovlari** (Render hujjati bo'yicha):
+- 15 daqiqa hech narsa kelmasa server uxlaydi; uyg'onishi taxminan 1 daqiqa. Sayt ochilishi bilanoq ilova uni uyg'otadi va kutish xabarini ko'rsatadi. Ochiq xona (o'yinchilar ulangan) uni uyg'oq ushlab turadi.
+- Render bepul serverni istalgan payt qayta ishga tushirishi mumkin, xonalar esa xotirada turadi, shunda ochiq xona yo'qoladi.
+- Dars paytida GitHub'ga push qilmang: server qayta joylanadi va ulanganlar uziladi.
 ## Klaviatura
 
 | Tugma | Amal |
@@ -91,9 +118,11 @@ Vaqt birinchi harf bosilganda boshlanadi. Chap pastdagi **Sozlamalar** tugmasi m
 
 ```
 public/js/engine/   hisob-kitob (DOM'siz, testlanadi): typing, stats, textgen, timeparse, normalize, keys, fingers, lessons
-public/js/ui/       panellar, sozlamalar oynasi, Chiniqmoq (train, keyboard), matn ko'rinishi, modal, natija, grafik, tovush
+public/js/ui/       panellar, sozlamalar oynasi, Chiniqmoq (train, keyboard), matn ko'rinishi, modal, natija, grafik, tovush,
+                    g'oliblar shohsupasi (podium, confetti), natija rasmi (card)
 public/js/worm/     qurt, trassa va masshtab
-public/js/rooms/    ko'p o'yinchi: net (WebSocket yoki brauzerlararo p2p + soat sinxroni), race, rooms (ekranlar)
+public/js/rooms/    ko'p o'yinchi: net (WebSocket yoki brauzerlararo p2p + soat sinxroni), race, rooms (ekranlar), leave (chiqishni tasdiqlash)
+public/js/config.js natija rasmidagi o'quv markazi nomi va sayt manzili
 public/css/         main.css, themes.css (yangi mavzu — bitta blok)
 server/             Node: statik fayllar va WebSocket
 public/js/host/     xona mantig'i (rooms, winner, protokol, matn) - Node serveri va brauzerdagi xona egasi uchun umumiy

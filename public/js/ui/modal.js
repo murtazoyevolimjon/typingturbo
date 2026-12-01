@@ -9,6 +9,50 @@ export const isModalOpen = () => open;
 export const setModalOpen = (v, onClose = null) => { open = v; closer = v ? onClose : null; };
 export const closeModal = () => closer?.();
 
+// "Rostdan chiqasizmi?" oynasi: true faqat tasdiqlash tugmasi bosilsa. Fokus "qolish" tugmasida, Esc va fonni bosish ham
+// "qolish": yozayotib tasodifan bosilgan probel yoki Enter hech narsani yopmaydi.
+export function openConfirm({ title, text, yes, no }) {
+  return new Promise((resolve) => {
+    const root = document.getElementById('modal-root');
+    const close = (value) => {
+      document.removeEventListener('keydown', onKey, true);
+      setModalOpen(false);
+      root.innerHTML = '';
+      resolve(value);
+    };
+    setModalOpen(true, () => close(false));
+    root.innerHTML = `
+      <div class="overlay">
+        <div class="modal confirm" role="alertdialog" aria-modal="true" aria-labelledby="cf-title" aria-describedby="cf-text">
+          <h2 id="cf-title"></h2>
+          <p id="cf-text" class="modal-hint"></p>
+          <div class="modal-actions">
+            <button type="button" data-m="yes" class="danger"></button>
+            <button type="button" data-m="no" class="primary"></button>
+          </div>
+        </div>
+      </div>`;
+    const overlay = root.firstElementChild;
+    const yesBtn = overlay.querySelector('[data-m=yes]');
+    const noBtn = overlay.querySelector('[data-m=no]');
+    overlay.querySelector('h2').textContent = title;
+    overlay.querySelector('.modal-hint').textContent = text;
+    yesBtn.textContent = yes;
+    noBtn.textContent = no;
+    // hujjat darajasida (capture): fokus tugmadan ketsa ham ishlaydi va bosilgan tugmalar o'yinga o'tib ketmaydi
+    function onKey(e) {
+      e.stopPropagation();
+      if (e.key === 'Escape') { e.preventDefault(); close(false); }
+      else if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === noBtn ? yesBtn : noBtn).focus(); }
+    }
+    document.addEventListener('keydown', onKey, true);
+    overlay.addEventListener('mousedown', (e) => { if (e.target === overlay) close(false); });
+    yesBtn.addEventListener('click', () => close(true));
+    noBtn.addEventListener('click', () => close(false));
+    noBtn.focus();
+  });
+}
+
 export function openModal({ title, hint = '', placeholder = '', initial = '', multiline = false, parse }) {
   return new Promise((resolve) => {
     setModalOpen(true, () => close(null));

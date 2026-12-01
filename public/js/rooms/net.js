@@ -5,12 +5,29 @@ import { nowMs, estimateOffset } from './clock.js';
 import { P2PTransport } from './p2p.js';
 
 const WS_HANG_MS = 5000; // WebSocket shu vaqtda ochilmasa, sayt turi tekshiriladi
+const REMOTE_HANG_MS = 20000; // uzoqdagi server uyg'onayotgan bo'lishi mumkin: so'rov erta uzilmaydi
 
-// Musobaqa serveri manzili: <meta name="tq-server"> (statik hostingda Node serveri alohida turganda)
-function customServer() {
-  let v = (typeof document !== 'undefined' && document.querySelector('meta[name="tq-server"]')?.content) || '';
-  v = v.trim().replace(/^http/, 'ws');
+// Lokal tarmoqdagi sahifa (npm start): localhost, uy/maktab tarmog'i IP'lari, nuqtasiz kompyuter nomi
+const LOCAL_HOST = /^(\[::1\]|[^.:]+|.+\.local|127(\.\d+){3}|10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2}|169\.254(\.\d+){2})$/i;
+
+// <meta name="tq-server"> dagi manzil (https://... yoki wss://...) -> WebSocket manzili, yaroqsiz bo'lsa ''.
+// Lokal sahifada ham '': u doim o'z serveridan foydalanadi, aks holda internetsiz lokal rejim buzilardi.
+export function pickServer(meta, hostname) {
+  if (LOCAL_HOST.test(hostname)) return '';
+  const v = String(meta || '').trim().replace(/^http/, 'ws');
   return /^wss?:\/\/[^\s]+$/.test(v) ? v.replace(/\/+$/, '') : '';
+}
+
+// Musobaqa serveri alohida turganda (statik hostingda sayt, Node serveri boshqa joyda)
+function customServer() {
+  if (typeof document === 'undefined') return '';
+  return pickServer(document.querySelector('meta[name="tq-server"]')?.content, location.hostname);
+}
+
+// Bepul server (masalan, Render) bo'sh tursa uxlaydi, uyg'onishi taxminan bir daqiqa. Sayt ochilishi bilanoq
+// uyg'otib qo'yamiz: o'qituvchi "Xona ochish" ni bosguncha u tayyor bo'ladi.
+export function wakeServer(url, fetchFn = globalThis.fetch) {
+  if (url) fetchFn(`${url.replace(/^ws/, 'http')}/info`, { mode: 'no-cors', cache: 'no-store' }).catch(() => {});
 }
 
 export function serverUrl() {
@@ -42,6 +59,8 @@ export class Net {
     this.offset = 0; // server soati - mijoz soati (ms)
     this.rtt = null;
     this.syncTimer = null;
+    this.remote = !!customServer(); // musobaqa serveri boshqa manzilda
+    wakeServer(customServer());
     // Boshqa sahifaga o'tilganda brauzer eski sahifani xotirada ushlab qolishi mumkin va ulanish "tirik" qoladi:
     // o'qituvchi "onlayn" ko'rinib, boshqaruv hech kimga o'tmaydi. Ulanishni o'zimiz yopamiz;
     // sahifaga qaytilsa onclose qayta ulaydi.
@@ -73,7 +92,7 @@ export class Net {
   _open() {
     const ws = new WebSocket(serverUrl());
     this.ws = ws;
-    const hang = setTimeout(() => { if (ws.readyState === WebSocket.CONNECTING && !this.wsOpened) ws.close(); }, WS_HANG_MS);
+    const hang = setTimeout(() => { if (ws.readyState === WebSocket.CONNECTING && !this.wsOpened) ws.close(); }, this.remote ? REMOTE_HANG_MS : WS_HANG_MS);
     ws.onopen = () => {
       clearTimeout(hang);
       this.wsOpened = true;

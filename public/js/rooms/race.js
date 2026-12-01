@@ -9,6 +9,7 @@ import { esc } from '../ui/esc.js';
 import { icon } from '../ui/icons.js';
 import { formatClock, shortDuration } from '../engine/timeparse.js';
 import { Track } from '../worm/track.js';
+import { isModalOpen } from '../ui/modal.js';
 import { timeTrack, fracOf, TARGET_WPM } from '../worm/scale.js';
 import { t } from '../i18n/index.js';
 import * as sound from '../ui/sound.js';
@@ -171,6 +172,7 @@ export class Race {
 
   // ---------- yozish ----------
   key(e) {
+    if (isModalOpen()) return; // ochiq oyna (sozlamalar, tasdiqlash) paytida yozuv ham, Esc ham poygaga ta'sir qilmaydi
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
     if (this.spectator) {
       if (e.key === 'Escape' && this.canStop) { e.preventDefault(); this.stop(); }

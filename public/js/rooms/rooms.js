@@ -4,16 +4,21 @@ import { Race } from './race.js';
 import { shortDuration } from '../engine/timeparse.js';
 import { t } from '../i18n/index.js';
 import { durationFeedback } from '../i18n/format.js';
-import { openModal, closeModal } from '../ui/modal.js';
+import { openModal, openConfirm, closeModal } from '../ui/modal.js';
 import { esc } from '../ui/esc.js';
 import { icon } from '../ui/icons.js';
 import { characterSvg, makeLook, DEFAULT_SKIN } from '../worm/skins.js';
 import { openProfile } from '../ui/profile.js';
+import { podiumHtml, celebrate } from '../ui/podium.js';
+import { openCard } from '../ui/card.js';
+import { levelFor } from '../engine/stats.js';
+import { leaveRisk } from './leave.js';
 
 const $ = (id) => document.getElementById(id);
 const TIME_PRESETS = [15, 30, 60, 120];
 const RULES = ['chars', 'wpm', 'wpm_acc'];
 const SESSION_KEY = 'tq.room';
+const WAKE_MS = 100000; // uxlab qolgan uzoqdagi server uyg'onishi uchun kutiladigan vaqt
 
 function readSession() {
   try { return JSON.parse(sessionStorage.getItem(SESSION_KEY)); } catch { return null; }
@@ -45,6 +50,9 @@ export function initRooms({ S, meta, hooks }) {
   let offlineTimer = 0;        // server javob bermasa kirish ekranida sabab ko'rsatadi
   let waitTimer = 0;           // xona ochish/qo'shilish javobi kechiksa
   let screen = 'none';        // none | connecting | entry | lobby | race | results | busy
+  let celebrated = '';        // konfetti har bir poyga natijasi uchun bir marta
+  let party = null;           // ketayotgan bayramni to'xtatish funksiyasi
+  const stopParty = () => { party?.(); party = null; };
 
   const mySkin = () => makeLook(S.skin || DEFAULT_SKIN, S.hat);
   const thumb = (skin, w = 64) => `<span class="pthumb">${characterSvg(skin, w)}</span>`;
@@ -92,6 +100,7 @@ export function initRooms({ S, meta, hooks }) {
   }
 
   function renderEntry(error = '', keep = null) {
+    stopParty();
     screen = 'entry';
     const name = S.name || '';
     const k = keep || { name1: name, name2: name, code: hashCode() || lastCode, watch: false };
@@ -154,20 +163,25 @@ export function initRooms({ S, meta, hooks }) {
     el.classList.toggle('info', info);
   }
 
+  // server javob bermayotganda ko'rsatiladigan xabar
+  const offlineKey = () => (net.remote ? 'err.server' : 'e.err.offline');
+
   // javob kelguncha holat ko'rsatiladi (brauzerlararo ulanish bir necha soniya olishi mumkin)
   function waiting() {
-    entryMsg(t('e.connecting'), true);
+    // uzoqdagi bepul server uxlab qolgan bo'lsa, uyg'onishi bir daqiqacha cho'ziladi
+    const waking = net.remote && !net.connected;
+    entryMsg(t(waking ? 'e.waking' : 'e.connecting'), true);
     clearTimeout(waitTimer);
     waitTimer = setTimeout(() => {
-      if (active && screen === 'entry' && $('e-err')?.classList.contains('info')) entryMsg(t(net.p2pMode ? 'err.p2p' : 'e.err.offline'));
-    }, 25000);
+      if (active && screen === 'entry' && $('e-err')?.classList.contains('info')) entryMsg(t(net.p2pMode ? 'err.p2p' : offlineKey()));
+    }, waking ? WAKE_MS : 25000);
   }
 
   // Server bilan aloqa yo'q
   function offline() {
     saved = null;
     net.connect();
-    entryMsg(t('e.err.offline'));
+    entryMsg(t(offlineKey()));
   }
 
   // ---------- lobbi ----------
@@ -187,6 +201,7 @@ export function initRooms({ S, meta, hooks }) {
   }
 
   function renderLobby() {
+    stopParty();
     screen = 'lobby';
     results = null;
     lastSettingsKey = '';
@@ -307,7 +322,27 @@ export function initRooms({ S, meta, hooks }) {
     return { disconnected: t('r.status.disconnected'), suspicious: t('r.status.suspicious') }[r.status] || '';
   }
 
-  function renderResults() {
+  // o'rin olgan o'z natijam (rasm uchun); aniqligi past yoki uzilgan natija uchun rasm yo'q
+  const myResult = () => results?.results.find((r) => r.id === me?.id && r.status === 'ok');
+
+  function raceCard() {
+    const r = myResult();
+    const lang = meta.languages.find((l) => l.id === results.settings.lang);
+    return {
+      name: r.name,
+      skin: r.skin,
+      wpm: r.wpm,
+      kind: t('card.race'),
+      detail: `${shortDuration(results.settings.time)} · ${lang ? langLabel(lang) : results.settings.lang}`,
+      stats: [[`${Math.round(r.acc)}%`, t('card.acc')], [r.correct, t('card.chars')], [t(`level.${levelFor(r.wpm).id}`), t('card.level')]],
+      place: r.rank,
+      total: results.results.length,
+    };
+  }
+
+  // animate — natija birinchi marta ko'rsatilyapti: shohsupa ketma-ket chiqadi va konfetti yog'adi
+  function renderResults(animate = false) {
+    stopParty();
     screen = 'results';
     const list = results.results;
     const maxWpm = Math.max(1, ...list.map((r) => r.wpm));
@@ -328,6 +363,7 @@ export function initRooms({ S, meta, hooks }) {
     }).join('');
     body().innerHTML = `
       <div class="results">
+        ${podiumHtml(list, { meId: me?.id, animate })}
         <section class="card pad">
           <div class="card-head"><h3>${icon('trophy', 18)} ${t('r.title')}</h3><span class="muted small">${t('r.count', { n: list.length, rule: ruleLabel(results.settings.rule) })}</span></div>
           <ol class="board">${rows}</ol>
@@ -335,6 +371,7 @@ export function initRooms({ S, meta, hooks }) {
         <div class="actions" id="rs-actions"></div>
       </div>`;
     updateResultActions();
+    if (animate && list.some((r) => r.rank)) party = celebrate();
   }
 
   function updateResultActions() {
@@ -343,10 +380,12 @@ export function initRooms({ S, meta, hooks }) {
     el.innerHTML = (isHost()
       ? `<button type="button" class="btn primary big" data-a="start">${icon('refresh', 18)} ${t('r.again')}</button><button type="button" class="btn" data-a="tolobby">${t('r.settings')}</button>`
       : `<span class="waiting"><i class="pulse"></i> ${t('r.waiting')}</span>`)
+      + (myResult() ? `<button type="button" class="btn" data-a="card">${icon('image', 16)} ${t('card.btn')}</button>` : '')
       + `<button type="button" class="btn ghost" data-a="leave">${t('l.leave')}</button>`;
   }
 
   function renderBusy() {
+    stopParty();
     screen = 'busy';
     body().innerHTML = `<section class="card pad center"><h2>${t('r.busy.title')}</h2><p class="muted">${t('r.busy.sub')}</p></section>`;
   }
@@ -355,6 +394,7 @@ export function initRooms({ S, meta, hooks }) {
   function startRace(msg) {
     if (race && race.round === msg.round) return; // qayta ulanish: poyga davom etadi
     closeModal(); // ochiq qolgan oyna (qurt tanlash, sozlamalar) yozuv maydonini to'sib qolmasin
+    stopParty();
     race?.dispose();
     race = null;
     const spectator = msg.words === undefined;
@@ -391,7 +431,7 @@ export function initRooms({ S, meta, hooks }) {
   net.on('open', () => {
     showBanner('');
     const errEl = $('e-err');
-    if (errEl && errEl.textContent === t('e.err.offline')) errEl.textContent = '';
+    if (errEl && ['e.err.offline', 'err.server', 'e.waking'].some((k) => errEl.textContent === t(k))) entryMsg('');
     // qayta ulanish: token bilan o'z joyimizga qaytamiz
     if (saved?.token && saved.code) net.send({ t: 'join', code: saved.code, token: saved.token, name: saved.name, skin: mySkin() });
     race?.resend();
@@ -430,7 +470,10 @@ export function initRooms({ S, meta, hooks }) {
   net.on('results', (m) => {
     endRace();
     results = m;
-    renderResults();
+    const key = `${room?.code}:${m.round}`;
+    const fresh = key !== celebrated; // qayta ulanishda o'sha natija uchun konfetti takrorlanmaydi
+    celebrated = key;
+    renderResults(fresh);
   });
 
   net.on('error', (m) => {
@@ -445,6 +488,7 @@ export function initRooms({ S, meta, hooks }) {
 
   // shu o'yinchi boshqa oynada ochildi (masalan, tab nusxalandi): bu oyna to'xtaydi, aks holda ikkalasi navbatma-navbat bir-birini uzadi
   net.on('replaced', () => {
+    closeModal();
     endRace();
     saved = null; writeSession(null); me = null; room = null;
     net.close();
@@ -454,6 +498,7 @@ export function initRooms({ S, meta, hooks }) {
   });
 
   net.on('closed', () => {
+    closeModal(); // "chiqasizmi?" deb so'rab turgan oyna eskirdi
     endRace();
     saved = null; writeSession(null); me = null; room = null;
     renderEntry(t('e.closed'));
@@ -464,7 +509,8 @@ export function initRooms({ S, meta, hooks }) {
     const b = e.target.closest('[data-a]');
     if (!b) return;
     switch (b.dataset.a) {
-      case 'exit': exit(); break;
+      case 'exit': if (await confirmLeave()) exit(); break;
+      case 'card': if (myResult()) openCard(raceCard()); break;
       case 'create': doCreate(); break;
       case 'join': doJoin(); break;
       case 'start': net.send({ t: 'start' }); break;
@@ -474,7 +520,9 @@ export function initRooms({ S, meta, hooks }) {
         if (r) { S.skin = r.skin; S.hat = r.hat; hooks.saveSettings(); net.send({ t: 'skin', skin: mySkin() }); }
         break;
       }
-      case 'leave': net.send({ t: 'leave' }); saved = null; writeSession(null); me = null; room = null; endRace(); renderEntry(); break;
+      case 'leave':
+        if (await confirmLeave()) { net.send({ t: 'leave' }); saved = null; writeSession(null); me = null; room = null; endRace(); renderEntry(); }
+        break;
       case 'copy': {
         const input = $('lb-link');
         input.select();
@@ -528,12 +576,28 @@ export function initRooms({ S, meta, hooks }) {
     clearTimeout(offlineTimer);
     offlineTimer = setTimeout(() => {
       const el = $('e-err');
-      if (active && !net.connected && !net.p2pMode && screen === 'entry' && el && !el.textContent) el.textContent = t('e.err.offline');
+      if (!active || net.connected || net.p2pMode || screen !== 'entry' || !el || el.textContent) return;
+      if (net.remote) waiting(); // uzoqdagi server uyg'onmoqda bo'lishi mumkin: darrov xato demaymiz
+      else el.textContent = t('e.err.offline');
     }, 2500);
+  }
+
+  // Chiqish birovlarga yoki o'ziga zarar qiladigan bo'lsa, avval so'raladi: bexosdan bosilgan tugma xonani yopmasin
+  async function confirmLeave() {
+    const risk = leaveRisk({
+      inRoom: !!(room && me),
+      host: !!isHost(),
+      hosting: net.hosting,
+      others: room ? room.players.filter((p) => p.id !== me?.id && p.connected).length : 0,
+      racing: !!race && !race.spectator && race.phase !== 'done',
+    });
+    if (!risk) return true;
+    return openConfirm({ title: t('leave.title'), text: t(risk.key, { n: risk.n }), yes: t('leave.yes'), no: t('leave.stay') });
   }
 
   function exit() {
     if (!active) return;
+    stopParty();
     clearTimeout(offlineTimer);
     clearTimeout(waitTimer);
     net.send({ t: 'leave' });
@@ -576,5 +640,5 @@ export function initRooms({ S, meta, hooks }) {
     for (const id of ['e-name1', 'e-name2']) if ($(id) && !$(id).value) $(id).value = S.name;
   }
 
-  return { open, exit, hashCode, hasSession, relang, syncName, isActive: () => active };
+  return { open, exit, confirmLeave, hashCode, hasSession, relang, syncName, isActive: () => active };
 }

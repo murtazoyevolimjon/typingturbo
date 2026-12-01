@@ -318,4 +318,52 @@ export default {
   // --- browser-to-browser competition (no server)
   'err.p2p': 'Could not connect. Check the internet and try again in a minute. If this network blocks the connection, try another Wi-Fi or a phone hotspot.',
   'l.p2p.note': 'The room runs in this page: do not close or reload it until the competition is over.',
+
+  // --- remote race server (e.g. Render)
+  'e.waking': 'Waking up the race server: this can take about a minute…',
+  'err.server': "Couldn't reach the race server. Check your internet and try again in a minute.",
+
+  // --- confirm leaving the room
+  'leave.title': 'Leave the room?',
+  'leave.closes': ({ n }) => `The room runs on this page. If you leave, it closes. People who will be disconnected: ${n}.`,
+  'leave.empty': 'If you leave, the room closes and its code stops working.',
+  'leave.transfer': 'You are the room host. If you leave, another player becomes the host.',
+  'leave.race': "The race is still going. If you leave, your result won't count.",
+  'leave.stay': 'Stay',
+  'leave.yes': 'Yes, leave',
+
+  // --- winners podium
+  'pod.title': 'Winners',
+
+  // --- weak keys practice
+  'weak.btn': 'Practice my mistakes',
+  'weak.title': 'Weak keys practice',
+  'weak.intro.title': 'The keys you missed most',
+  'weak.back': 'Back to result',
+  'weak.done': 'Practice complete!',
+  'weak.done.sub': 'The keys below are still tricky. Try one more round.',
+  'weak.done.clean': 'Not a single mistake this time. Great!',
+  'weak.new': 'New practice',
+
+  // --- result image
+  'card.btn': 'Result image',
+  'card.title': 'Result image',
+  'card.hint': 'Download the image, or copy it and paste into Telegram.',
+  'card.download': 'Download',
+  'card.copy': 'Copy',
+  'card.copied': 'Copied. Press Ctrl+V in Telegram.',
+  'card.copyfail': "Couldn't copy. Download the image instead.",
+  'card.share': 'Share',
+  'card.close': 'Close',
+  'card.fail': "Couldn't create the image.",
+  'card.practice': 'Practice result',
+  'card.race': 'Race result',
+  'card.place': ({ n, total }) => `Place ${n} of ${total}`,
+  'card.wpm': 'speed, wpm (words per minute)',
+  'card.acc': 'accuracy',
+  'card.words': 'correct words',
+  'card.chars': 'correct characters',
+  'card.level': 'level',
+  'card.player': 'Turbo Qurt student',
+  'card.cta': 'Try it yourself:',
 };

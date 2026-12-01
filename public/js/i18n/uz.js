@@ -327,4 +327,52 @@ export default {
   // --- brauzerlararo musobaqa (server yo'q saytda)
   'err.p2p': "Ulanib bo'lmadi. Internetni tekshiring va bir daqiqadan keyin qayta urinib ko'ring. Tarmoq ulanishni to'sayotgan bo'lsa, boshqa Wi-Fi yoki telefon internetini sinang.",
   'l.p2p.note': "Xona shu sahifada ishlaydi: musobaqa tugaguncha sahifani yopmang va yangilamang.",
+
+  // --- uzoqdagi musobaqa serveri (masalan, Render)
+  'e.waking': "Musobaqa serveri uyg'onmoqda, bu bir daqiqacha cho'zilishi mumkin…",
+  'err.server': "Musobaqa serveriga ulanib bo'lmadi. Internetni tekshiring va bir daqiqadan keyin qayta urinib ko'ring.",
+
+  // --- xonadan chiqishni tasdiqlash
+  'leave.title': 'Rostdan chiqasizmi?',
+  'leave.closes': ({ n }) => `Xona shu sahifada ishlaydi. Chiqsangiz, xona yopiladi va ${n} kishi undan chiqib ketadi.`,
+  'leave.empty': "Chiqsangiz, xona yopiladi va uning kodi ishlamay qoladi.",
+  'leave.transfer': "Siz xona boshlig'isiz. Chiqsangiz, boshqaruv boshqa ishtirokchiga o'tadi.",
+  'leave.race': 'Poyga davom etyapti. Chiqsangiz, natijangiz hisoblanmaydi.',
+  'leave.stay': 'Qolish',
+  'leave.yes': 'Ha, chiqish',
+
+  // --- g'oliblar shohsupasi
+  'pod.title': "G'oliblar",
+
+  // --- zaif harflar mashqi
+  'weak.btn': 'Xato harflarni mashq qilish',
+  'weak.title': 'Zaif harflar mashqi',
+  'weak.intro.title': "Ko'p xato qilgan tugmalaringiz",
+  'weak.back': 'Natijaga qaytish',
+  'weak.done': 'Mashq tugadi!',
+  'weak.done.sub': "Pastdagi tugmalar hali qiynayapti. Yana bir marta mashq qiling.",
+  'weak.done.clean': "Bu safar bitta ham xato yo'q. Ajoyib!",
+  'weak.new': 'Yangi mashq',
+
+  // --- natija rasmi
+  'card.btn': 'Natija rasmi',
+  'card.title': 'Natija rasmi',
+  'card.hint': "Rasmni yuklab oling yoki nusxalab, Telegram'ga qo'ying.",
+  'card.download': 'Yuklab olish',
+  'card.copy': 'Nusxalash',
+  'card.copied': "Nusxalandi. Telegram'da Ctrl+V bosing.",
+  'card.copyfail': "Nusxalab bo'lmadi, rasmni yuklab oling.",
+  'card.share': 'Ulashish',
+  'card.close': 'Yopish',
+  'card.fail': "Rasmni tayyorlab bo'lmadi.",
+  'card.practice': 'Mashq natijasi',
+  'card.race': 'Musobaqa natijasi',
+  'card.place': ({ n, total }) => `${total} ishtirokchi ichida ${n}-o'rin`,
+  'card.wpm': "tezlik, wpm (daqiqada so'z)",
+  'card.acc': 'aniqlik',
+  'card.words': "to'g'ri so'z",
+  'card.chars': "to'g'ri belgi",
+  'card.level': 'daraja',
+  'card.player': "Turbo Qurt o'quvchisi",
+  'card.cta': "Siz ham sinab ko'ring:",
 };

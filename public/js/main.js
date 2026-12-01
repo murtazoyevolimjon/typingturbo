@@ -19,6 +19,8 @@ import { openModal, isModalOpen } from './ui/modal.js';
 import { showResult, hideResult } from './ui/result.js';
 import { applyFontTo } from './ui/font.js';
 import { initRooms } from './rooms/rooms.js';
+import { openCard } from './ui/card.js';
+import { weakKeys } from './engine/lessons.js';
 import { Track } from './worm/track.js';
 import { TARGET_WPM, timeTrack, textLength, fracOf } from './worm/scale.js';
 import * as sound from './ui/sound.js';
@@ -220,12 +222,29 @@ function finish(seconds) {
 
 // Natija ekrani til almashganda ham qayta chiziladi
 let lastResult = null;
+let practiceWeak = () => {}; // init() ichida: xato qilingan harflardan mashq
 function renderResultScreen() {
   if (!lastResult) return;
   showResult($('result'), { ...lastResult, label: lastResult.labelOf?.() ?? testLabel() }, {
     onNext: () => startTest(true),
     onRepeat: () => startTest(false),
+    onWeak: () => practiceWeak(),
+    onCard: () => openCard(soloCard()),
   });
+}
+
+// Natija rasmi uchun ma'lumot
+function soloCard() {
+  const { res, level, record } = lastResult;
+  return {
+    name: S.name,
+    skin: skinId(),
+    wpm: res.wpm,
+    kind: t('card.practice'),
+    detail: testLabel(),
+    stats: [[`${Math.round(res.acc)}%`, t('card.acc')], [res.words.correct, t('card.words')], [t(`level.${level.id}`), t('card.level')]],
+    record: record.isRecord,
+  };
 }
 
 function testLabel() {
@@ -383,6 +402,7 @@ async function init() {
   train = initTrain({
     root: $('train'),
     getLook: skinId, // qurt (va shapka) xodalar sahnasida ham ko'rinadi
+    onBack: () => closeTrain(), // zaif harflar mashqidan natijaga qaytish
     getWords: async () => {
       const id = S.lang === 'ru' && meta.languages.some((l) => l.id === 'en') ? 'en' : S.lang;
       return (await ensureLang(id)).words;
@@ -416,14 +436,34 @@ async function init() {
     relayout();
     if (state === 'result') window.dispatchEvent(new Event('resize')); // grafik qayta chiziladi
   };
-  const openTrain = () => {
-    if (current === 'train') return;
-    if (rooms.isActive()) rooms.exit();
+  // Xonadan boshqa bo'limga o'tish: zarari bo'lsa avval "Rostdan chiqasizmi?" deb so'raladi
+  const leaveRoom = async () => {
+    if (!rooms.isActive()) return true;
+    if (!(await rooms.confirmLeave())) return false;
+    rooms.exit();
+    return true;
+  };
+  const openTrain = async () => {
+    if (current === 'train' || !(await leaveRoom())) return;
     if (state === 'running') startTest(false); // fon rejimida yozuv to'xtatiladi
     stopTicker();
     document.body.classList.remove('typing');
     section('train');
     train.open();
+  };
+  // Natija ekranidan: eng ko'p xato qilingan tugmalardan Chiniqmoqda shaxsiy mashq
+  practiceWeak = async () => {
+    const keys = weakKeys(lastResult?.res.errList || []);
+    if (!keys.length) return;
+    // kirill harflari bo'lsa ruscha so'zlar, aks holda matn tilidagi so'zlar (ruscha matn tanlangan bo'lsa inglizcha)
+    const cyrillic = keys.some((k) => /\p{Script=Cyrillic}/u.test(k));
+    const wanted = cyrillic ? 'ru' : S.lang === 'ru' ? 'en' : S.lang;
+    // so'zlar yuklanmasa (internet uzilgan) mashq harf namunalarining o'zi bilan ochiladi
+    const words = await ensureLang(meta.languages.some((l) => l.id === wanted) ? wanted : S.lang).then((d) => d.words, () => []);
+    if (state !== 'result' || current !== 'practice' || rooms.isActive()) return; // shu orada boshqa joyga o'tilgan
+    document.body.classList.remove('typing');
+    section('train');
+    train.startWeak(keys, words);
   };
   rooms = initRooms({
     S,
@@ -451,8 +491,14 @@ async function init() {
     rooms.relang();
   });
   $('btn-multi').addEventListener('click', () => rooms.open());
-  $('nav-solo').addEventListener('click', () => { closeTrain(); if (rooms.isActive()) rooms.exit(); });
+  $('nav-solo').addEventListener('click', async () => { if (await leaveRoom()) closeTrain(); });
   $('nav-train').addEventListener('click', openTrain);
+  // logotip sahifani yangilaydi: xonada turganda buning o'rniga oddiy (so'raladigan) chiqish ishlaydi
+  document.querySelector('.brand').addEventListener('click', (e) => {
+    if (!rooms.isActive()) return;
+    e.preventDefault();
+    leaveRoom();
+  });
   $('btn-settings').addEventListener('click', () => openSettings({ getS: () => S, languages: meta.languages, on: { change } }));
   $('user-chip').addEventListener('click', () => profileModal());
   // havola orqali kirgan o'quvchi yoki sahifasi yangilangan o'yinchi to'g'ri xonaga tushadi
